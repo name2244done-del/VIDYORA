@@ -554,6 +554,41 @@ export type Database = {
           },
         ]
       }
+      premium_packages: {
+        Row: {
+          active: boolean
+          affiliate_amount_inr: number
+          affiliate_percent: number
+          course_count: number
+          created_at: string
+          id: string
+          price_inr: number
+          updated_at: string
+          vidyora_amount_inr: number
+          vidyora_percent: number
+        }
+        Insert: {
+          active?: boolean
+          affiliate_percent: number
+          course_count: number
+          created_at?: string
+          id?: string
+          price_inr: number
+          updated_at?: string
+          vidyora_percent: number
+        }
+        Update: {
+          active?: boolean
+          affiliate_percent?: number
+          course_count?: number
+          created_at?: string
+          id?: string
+          price_inr?: number
+          updated_at?: string
+          vidyora_percent?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

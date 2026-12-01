@@ -13,6 +13,7 @@ export default function AuthPage() {
   const [fullName, setFullName] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [confirmationEmail, setConfirmationEmail] = useState('');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,7 +33,7 @@ export default function AuthPage() {
           router.replace('/');
           router.refresh();
         } else {
-          setMessage('Account created. Check your email to confirm your address, then log in.');
+          setConfirmationEmail(email.trim());
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -49,6 +50,20 @@ export default function AuthPage() {
 
   return (
     <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: '#f7f8f3' }}>
+      {confirmationEmail && (
+        <div role="presentation" onClick={() => setConfirmationEmail('')} style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'grid', placeItems: 'center', padding: 20, background: 'rgba(12, 24, 17, .58)', backdropFilter: 'blur(7px)' }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="email-confirm-title" onClick={event => event.stopPropagation()} style={{ width: '100%', maxWidth: 460, padding: '34px 30px', borderRadius: 20, background: '#fff', border: '1px solid #e4ebe2', boxShadow: '0 24px 80px rgba(0,0,0,.2)', textAlign: 'center' }}>
+            <div aria-hidden="true" style={{ width: 66, height: 66, margin: '0 auto 20px', display: 'grid', placeItems: 'center', borderRadius: 22, background: '#eaf4ec', color: '#315d45', fontSize: 30 }}>✉</div>
+            <p style={{ margin: '0 0 8px', color: '#52745c', fontSize: 12, fontWeight: 800, letterSpacing: '1.5px', textTransform: 'uppercase' }}>VIDYORA account</p>
+            <h2 id="email-confirm-title" style={{ margin: '0 0 12px', color: '#17241d', fontSize: 25, lineHeight: 1.2 }}>Check your inbox</h2>
+            <p style={{ margin: '0 0 12px', color: '#64736a', fontSize: 14, lineHeight: 1.7 }}>Your account has been created. We’ve requested a confirmation email for:</p>
+            <p style={{ margin: '0 0 18px', padding: '13px 14px', borderRadius: 10, background: '#f3f7f1', color: '#244b32', fontSize: 15, fontWeight: 700, overflowWrap: 'anywhere' }}>{confirmationEmail}</p>
+            <p style={{ margin: '0 0 24px', color: '#64736a', fontSize: 13, lineHeight: 1.7 }}>Open the email and tap its confirmation link. Then return to VIDYORA and log in. If it doesn’t appear soon, check your spam or junk folder.</p>
+            <button onClick={() => { setConfirmationEmail(''); setMode('login'); }} style={{ width: '100%', border: 0, borderRadius: 10, padding: 14, background: '#315d45', color: '#fff', fontWeight: 750, cursor: 'pointer' }}>Got it — back to login</button>
+            <button onClick={() => setConfirmationEmail('')} style={{ marginTop: 13, border: 0, background: 'transparent', color: '#718077', fontSize: 13, cursor: 'pointer' }}>Close</button>
+          </section>
+        </div>
+      )}
       <section style={{ width: '100%', maxWidth: 430, padding: 32, background: '#fff', border: '1px solid #e6eae2', borderRadius: 14 }}>
         <Link href="/" style={{ color: '#315d45', fontWeight: 800, letterSpacing: '-.5px' }}>VIDYORA.</Link>
         <h1 style={{ margin: '24px 0 8px', fontSize: 28, color: '#17241d' }}>{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, CircleUserRound, FileText } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
@@ -105,4 +106,4 @@ export default async function DashboardSectionPage({ params }: { params: Promise
   );
 }
 
-const fieldStyle: React.CSSProperties = { width: '100%', border: '1px solid #e3e9e0', borderRadius: 8, background: '#fbfcfa', padding: '12px 13px', color: '#26382c', fontSize: 13, outlineColor: '#7c9b69' };
+const fieldStyle: CSSProperties = { width: '100%', border: '1px solid #e3e9e0', borderRadius: 8, background: '#fbfcfa', padding: '12px 13px', color: '#26382c', fontSize: 13, outlineColor: '#7c9b69' };

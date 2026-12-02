@@ -17,7 +17,7 @@ const config: Record<string, { title: string; description: string; role: string[
   referrals: { title: 'Referral activity', description: 'Your referral links and tracked visits.', role: ['affiliate'], columns: ['code', 'course_id', 'active', 'created_at'] },
   commissions: { title: 'Commissions', description: 'Commission records connected to your account.', role: ['affiliate'], columns: ['amount_inr', 'commission_type', 'status', 'created_at'] },
   wallet: { title: 'Wallet & payouts', description: 'Your payout requests and their current status.', role: ['affiliate'], columns: ['amount_inr', 'payout_method', 'status', 'created_at'] },
-  'my-courses': { title: 'My courses', description: 'Courses you own and their publishing status.', role: ['course_owner'], columns: ['title', 'status', 'price_inr', 'created_at'] },
+  'my-courses': { title: 'My courses', description: 'Courses you own and their publishing status.', role: ['student', 'course_owner', 'affiliate', 'admin'], columns: ['course_id', 'enrolled_at', 'order_id'] },
   users: { title: 'Users', description: 'VIDYORA account directory.', role: ['admin'], columns: ['full_name', 'email', 'created_at'] },
   orders: { title: 'Orders', description: 'Order records across the platform.', role: ['admin'], columns: ['id', 'amount_inr', 'currency', 'status', 'created_at'] },
   payouts: { title: 'Payout requests', description: 'Payout requests requiring platform review.', role: ['admin'], columns: ['user_id', 'amount_inr', 'payout_method', 'status', 'created_at'] },

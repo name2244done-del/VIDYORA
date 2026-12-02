@@ -7,6 +7,10 @@ import { createClient } from '@/lib/supabase/client';
 
 export default function AuthPage() {
   const router = useRouter();
+  const getNextPath = () => {
+    const requested = new URLSearchParams(window.location.search).get('next');
+    return requested && requested.startsWith('/') && !requested.startsWith('//') ? requested : '/dashboard';
+  };
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -30,7 +34,7 @@ export default function AuthPage() {
         });
         if (error) throw error;
         if (data.session) {
-          router.replace('/');
+          router.replace(getNextPath());
           router.refresh();
         } else {
           setConfirmationEmail(email.trim());
@@ -38,7 +42,7 @@ export default function AuthPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.replace('/');
+        router.replace(getNextPath());
         router.refresh();
       }
     } catch (error) {

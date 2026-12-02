@@ -120,8 +120,8 @@ export default async function DashboardPage() {
         <Link href="/" className={styles.brand}><span>V</span> VIDYORA<span className={styles.dot}>.</span></Link>
         <div className={styles.sideLabel}>WORKSPACE</div>
         <nav className={styles.nav}>
-          {nav.map(({ href, label, icon: Icon }, index) => (
-            <Link href={href} key={href} className={index === 0 ? styles.activeNav : styles.navLink}><Icon size={18} />{label}</Link>
+          {nav.map(({ href, label, icon: Icon }) => (
+            <Link href={href} key={href} className={styles.navLink}><Icon size={18} />{label}</Link>
           ))}
         </nav>
         <div className={styles.sideBottom}>

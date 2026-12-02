@@ -17,7 +17,7 @@ export default function ForgotPasswordPage() {
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset-password`,
+        redirectTo: 'https://vidyora-manu-bae5.vercel.app/auth/callback?next=%2Fauth%2Freset-password',
       });
       if (error) throw error;
       setSent(true);

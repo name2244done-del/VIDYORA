@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, CircleUserRound, FileText } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import styles from '../dashboard.module.css';
+import { updateProfile } from '../actions';
 
 type Row = Record<string, string | number | boolean | null>;
 
@@ -89,16 +90,19 @@ export default async function DashboardSectionPage({ params }: { params: Promise
         </div>
       </aside>
       <section className={styles.main}>
-        <header className={styles.topbar}><div><span className={styles.breadcrumb}>VIDYORA / WORKSPACE</span><h1>{page.title}</h1></div><Link href="/dashboard" className={styles.visitLink}>Dashboard <ArrowUpRight size={16}/></Link></header>
+        <header className={styles.topbar}><div><span className={styles.breadcrumb}>VIDYORA / WORKSPACE</span><h1>{page.title}</h1></div><div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>{section === 'my-courses' && <Link href="/dashboard/my-courses/new" className={styles.visitLink}>Create course <ArrowUpRight size={16}/></Link>}<Link href="/dashboard" className={styles.visitLink}>Dashboard <ArrowUpRight size={16}/></Link></div></header>
         <div className={styles.content}>
           <section className={styles.welcome}><div><span className={styles.eyebrow}>ACCOUNT WORKSPACE</span><h2>{page.title}</h2><p>{page.description}</p></div><div className={styles.welcomeIcon}><FileText size={27}/></div></section>
+          {section === 'profile' && <article className={styles.panel} style={{ marginTop: 18 }}><div className={styles.panelHead}><div><span className={styles.eyebrow}>PERSONAL INFORMATION</span><h3>Edit your profile</h3></div><CircleUserRound size={20}/></div><form action={updateProfile} style={{ display: 'grid', gap: 15, marginTop: 20, maxWidth: 650 }}><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Full name<input name="full_name" defaultValue={profile?.full_name ?? ''} maxLength={80} required style={fieldStyle}/></label><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Email (managed by sign-in)<input value={user.email ?? ''} readOnly style={fieldStyle}/></label><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>About you<textarea name="bio" defaultValue={profile?.bio ?? ''} maxLength={500} rows={4} style={{ ...fieldStyle, resize: 'vertical' }}/></label><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Website<input name="website" type="url" defaultValue={profile?.website ?? ''} placeholder="https://example.com" style={fieldStyle}/></label><button className="btn" type="submit" style={{ justifySelf: 'start' }}>Save profile</button></form></article>}
           {section === 'settings' && <article className={styles.panel} style={{ marginTop: 18 }}><h3>Signed-in account</h3><p style={{ color: '#78867c', fontSize: 12, lineHeight: 1.8 }}>You are signed in as <b>{user.email}</b>. Password and email changes are managed through the authentication provider. Account access is controlled by your assigned VIDYORA role.</p><p style={{ color: '#78867c', fontSize: 11 }}>For security, this page does not expose authentication tokens or private credentials.</p></article>}
-          <article className={styles.panel} style={{ marginTop: 18, overflowX: 'auto' }}>
+          {section !== 'profile' && <article className={styles.panel} style={{ marginTop: 18, overflowX: 'auto' }}>
             <div className={styles.panelHead}><div><span className={styles.eyebrow}>CONNECTED RECORDS</span><h3>{records.length} {records.length === 1 ? 'record' : 'records'}</h3></div></div>
             {records.length ? <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 18, fontSize: 11, textAlign: 'left' }}><thead><tr>{columns.map((column) => <th key={column} style={{ padding: '12px 10px', color: '#78867c', borderBottom: '1px solid #e8ece6', whiteSpace: 'nowrap', fontWeight: 700 }}>{column.replaceAll('_', ' ')}</th>)}</tr></thead><tbody>{records.map((record, index) => <tr key={String(record.id ?? record.code ?? record.created_at ?? index)}>{columns.map((column) => <td key={column} style={{ padding: '13px 10px', borderBottom: '1px solid #edf0eb', color: '#314237', whiteSpace: 'nowrap', maxWidth: 220 }}>{display(record[column])}</td>)}</tr>)}</tbody></table> : <div style={{ padding: '34px 10px', textAlign: 'center', color: '#87948a', fontSize: 12 }}>No records to show yet. Once your account has activity, it will appear here.</div>}
-          </article>
+          </article>}
         </div>
       </section>
     </main>
   );
 }
+
+const fieldStyle: React.CSSProperties = { width: '100%', border: '1px solid #e3e9e0', borderRadius: 8, background: '#fbfcfa', padding: '12px 13px', color: '#26382c', fontSize: 13, outlineColor: '#7c9b69' };

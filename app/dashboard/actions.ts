@@ -104,3 +104,29 @@ export async function reviewCourse(formData: FormData) {
   revalidatePath('/courses');
   redirect('/dashboard/courses?reviewed=1');
 }
+
+export async function setAccountRole(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/auth?next=/dashboard/users');
+  if (await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
+
+  const targetId = String(formData.get('user_id') ?? '');
+  const role = String(formData.get('role') ?? '');
+  if (!targetId || !['student', 'course_owner', 'affiliate'].includes(role)) throw new Error('Invalid account role.');
+  if (targetId === user.id) throw new Error('You cannot change your own administrator account.');
+
+  const { data: existing } = await supabase.from('user_roles').select('id,role').eq('user_id', targetId);
+  if ((existing ?? []).some((item) => item.role.toLowerCase() === 'admin')) throw new Error('Administrator accounts must be changed through a separate verified process.');
+
+  if (existing?.length) {
+    const { error } = await supabase.from('user_roles').update({ role }).eq('user_id', targetId);
+    if (error) throw new Error(error.message);
+  } else {
+    const { error } = await supabase.from('user_roles').insert({ user_id: targetId, role });
+    if (error) throw new Error(error.message);
+  }
+  revalidatePath('/dashboard');
+  revalidatePath('/dashboard/users');
+  redirect('/dashboard/users?role-updated=1');
+}

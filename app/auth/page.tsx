@@ -100,6 +100,7 @@ export default function AuthPage() {
             {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}
           </button>
         </form>
+        {mode === 'login' && <p style={{ margin: '2px 0 0', textAlign: 'right', fontSize: 13 }}><Link href="/auth/forgot-password" style={{ color: '#315d45', fontWeight: 700 }}>Forgot password?</Link></p>}
         {message && <p role="status" style={{ marginTop: 16, color: '#536b58', fontSize: 13, lineHeight: 1.6 }}>{message}</p>}
         <p style={{ marginTop: 22, fontSize: 13, color: '#718077' }}>
           {mode === 'login' ? (

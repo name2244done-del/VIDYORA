@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -18,6 +18,13 @@ export default function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [confirmationEmail, setConfirmationEmail] = useState('');
+  const [affiliateCode, setAffiliateCode] = useState('');
+
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('ref')?.trim().toUpperCase() ?? '';
+    setAffiliateCode(code);
+    if (code) setMode('signup');
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,10 +34,11 @@ export default function AuthPage() {
     try {
       const supabase = createClient();
       if (mode === 'signup') {
+        if (!affiliateCode) throw new Error('New accounts can be created only through a valid VIDYORA affiliate link.');
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { full_name: fullName.trim() }, emailRedirectTo: `${window.location.origin}/auth/callback` },
+          options: { data: { full_name: fullName.trim(), affiliate_code: affiliateCode }, emailRedirectTo: `${window.location.origin}/auth/callback` },
         });
         if (error) throw error;
         if (data.session) {
@@ -71,7 +79,8 @@ export default function AuthPage() {
       <section style={{ width: '100%', maxWidth: 430, padding: 32, background: '#fff', border: '1px solid #e6eae2', borderRadius: 14 }}>
         <Link href="/" style={{ color: '#315d45', fontWeight: 800, letterSpacing: '-.5px' }}>VIDYORA.</Link>
         <h1 style={{ margin: '24px 0 8px', fontSize: 28, color: '#17241d' }}>{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
-        <p style={{ margin: '0 0 24px', color: '#718077', fontSize: 14 }}>Sign in to continue learning and creating.</p>
+        <p style={{ margin: '0 0 24px', color: '#718077', fontSize: 14 }}>{mode === 'login' ? 'Sign in to continue to your VIDYORA dashboard.' : 'Your affiliate referral has been detected. Complete the form to request your account.'}</p>
+        {mode === 'signup' && <p style={{ margin: '0 0 16px', padding: '10px 12px', borderRadius: 8, background: '#edf4e8', color: '#315d45', fontSize: 12 }}>Affiliate code: <b>{affiliateCode}</b></p>}
         <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
           {mode === 'signup' && (
             <label style={{ display: 'grid', gap: 7, fontSize: 13, color: '#425348' }}>
@@ -93,10 +102,11 @@ export default function AuthPage() {
         </form>
         {message && <p role="status" style={{ marginTop: 16, color: '#536b58', fontSize: 13, lineHeight: 1.6 }}>{message}</p>}
         <p style={{ marginTop: 22, fontSize: 13, color: '#718077' }}>
-          {mode === 'login' ? 'New to VIDYORA? ' : 'Already have an account? '}
-          <button onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setMessage(''); }} style={{ border: 0, padding: 0, background: 'none', color: '#315d45', fontWeight: 700, cursor: 'pointer' }}>
-            {mode === 'login' ? 'Create account' : 'Log in'}
-          </button>
+          {mode === 'login' ? (
+            affiliateCode ? <>New to VIDYORA? <button onClick={() => { setMode('signup'); setMessage(''); }} style={{ border: 0, padding: 0, background: 'none', color: '#315d45', fontWeight: 700, cursor: 'pointer' }}>Create account using this affiliate link</button></> : 'New accounts can register only through a valid affiliate link.'
+          ) : (
+            <>Already have an account? <button onClick={() => { setMode('login'); setMessage(''); }} style={{ border: 0, padding: 0, background: 'none', color: '#315d45', fontWeight: 700, cursor: 'pointer' }}>Log in</button></>
+          )}
         </p>
       </section>
     </main>

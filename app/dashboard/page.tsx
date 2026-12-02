@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
   Activity, ArrowDownToLine, ArrowUpRight, BookOpen, CircleUserRound,
-  GraduationCap, LayoutDashboard, ShieldCheck, Users, Wallet, Link as LinkIcon,
+  GraduationCap, LayoutDashboard, ShieldCheck, Users, Wallet, ShoppingBag, Link as LinkIcon,
   CreditCard, Receipt,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';

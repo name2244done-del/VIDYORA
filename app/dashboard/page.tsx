@@ -95,7 +95,7 @@ export default async function DashboardPage() {
       supabase.from('profiles').select('*', { count: 'exact', head: true }),
       supabase.from('courses').select('*', { count: 'exact', head: true }),
       supabase.from('orders').select('*', { count: 'exact', head: true }),
-      supabase.from('payout_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+      supabase.from('payout_requests').select('*', { count: 'exact', head: true }).eq('status', 'requested'),
     ]);
     metrics.push(
       { label: 'Registered users', value: users === null ? '—' : String(users), note: 'Profiles visible to your role', icon: Users },
@@ -106,7 +106,7 @@ export default async function DashboardPage() {
   }
 
   const nav = role === 'admin'
-    ? [{ href: '/dashboard', label: 'Overview', icon: LayoutDashboard }, { href: '/courses', label: 'Courses', icon: BookOpen }, { href: '/dashboard/users', label: 'Users', icon: Users }, { href: '/dashboard/orders', label: 'Orders', icon: ShoppingBag }, { href: '/dashboard/payouts', label: 'Payouts', icon: Wallet }]
+    ? [{ href: '/dashboard', label: 'Overview', icon: LayoutDashboard }, { href: '/dashboard/courses', label: 'Courses', icon: BookOpen }, { href: '/dashboard/users', label: 'Users', icon: Users }, { href: '/dashboard/orders', label: 'Orders', icon: ShoppingBag }, { href: '/dashboard/payouts', label: 'Payouts', icon: Wallet }]
     : role === 'affiliate'
     ? [{ href: '/dashboard', label: 'Overview', icon: LayoutDashboard }, { href: '/dashboard/referrals', label: 'Referrals', icon: Users }, { href: '/dashboard/commissions', label: 'Commissions', icon: ChartNoAxesCombined }, { href: '/dashboard/wallet', label: 'Wallet', icon: Wallet }]
     : role === 'course_owner'

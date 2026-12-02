@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
-  Activity, ArrowDownToLine, ArrowUpRight, BookOpen, ChartNoAxesCombined,
-  CircleUserRound, GraduationCap, LayoutDashboard, Settings, ShieldCheck,
-  ShoppingBag, Users, Wallet,
+  Activity, ArrowDownToLine, ArrowUpRight, BookOpen, CircleUserRound,
+  GraduationCap, LayoutDashboard, ShieldCheck, Users, Wallet, Link as LinkIcon,
+  CreditCard, Receipt,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import styles from './dashboard.module.css';
@@ -105,13 +105,14 @@ export default async function DashboardPage() {
     );
   }
 
-  const nav = role === 'admin'
-    ? [{ href: '/dashboard', label: 'Overview', icon: LayoutDashboard }, { href: '/dashboard/courses', label: 'Courses', icon: BookOpen }, { href: '/dashboard/users', label: 'Users', icon: Users }, { href: '/dashboard/orders', label: 'Orders', icon: ShoppingBag }, { href: '/dashboard/payouts', label: 'Payouts', icon: Wallet }]
-    : role === 'affiliate'
-    ? [{ href: '/dashboard', label: 'Overview', icon: LayoutDashboard }, { href: '/dashboard/referrals', label: 'Referrals', icon: Users }, { href: '/dashboard/commissions', label: 'Commissions', icon: ChartNoAxesCombined }, { href: '/dashboard/wallet', label: 'Wallet', icon: Wallet }]
-    : role === 'course_owner'
-    ? [{ href: '/dashboard', label: 'Overview', icon: LayoutDashboard }, { href: '/dashboard/my-courses', label: 'My courses', icon: BookOpen }, { href: '/courses', label: 'Explore courses', icon: GraduationCap }]
-    : [{ href: '/dashboard', label: 'Overview', icon: LayoutDashboard }, { href: '/dashboard/learning', label: 'My learning', icon: GraduationCap }, { href: '/courses', label: 'Explore courses', icon: BookOpen }];
+  const nav = [
+    { href: '/dashboard/my-courses', label: 'My Courses', icon: BookOpen },
+    { href: '/dashboard/affiliate-dashboard', label: 'Affiliate Dashboard', icon: LayoutDashboard },
+    { href: '/dashboard/profile', label: 'My Profile', icon: CircleUserRound },
+    { href: '/dashboard/affiliate-link', label: 'Affiliate Link', icon: LinkIcon },
+    { href: '/dashboard/my-plan', label: 'My Plan', icon: CreditCard },
+    { href: '/dashboard/wallet-transaction', label: 'Wallet Transaction', icon: Receipt },
+  ];
 
   return (
     <main className={styles.page}>
@@ -124,8 +125,6 @@ export default async function DashboardPage() {
           ))}
         </nav>
         <div className={styles.sideBottom}>
-          <Link href="/dashboard/profile"><CircleUserRound size={18}/> Profile</Link>
-          <Link href="/dashboard/settings"><Settings size={18}/> Settings</Link>
           <div className={styles.userCard}><span className={styles.avatar}>{firstName.slice(0, 1).toUpperCase()}</span><div><b>{profile?.full_name || 'VIDYORA member'}</b><small>{roleName[role]}</small></div></div>
         </div>
       </aside>
@@ -147,9 +146,9 @@ export default async function DashboardPage() {
             <article className={styles.panel}>
               <div className={styles.panelHead}><div><span className={styles.eyebrow}>QUICK ACCESS</span><h3>Your workspace</h3></div><ArrowUpRight size={19}/></div>
               <div className={styles.quickLinks}>
-                <Link href="/courses"><BookOpen/><span><b>Explore courses</b><small>Browse the learning library</small></span><ArrowUpRight size={16}/></Link>
-                <Link href="/dashboard/profile"><CircleUserRound/><span><b>Your profile</b><small>Manage your account details</small></span><ArrowUpRight size={16}/></Link>
-                <Link href="/dashboard/settings"><Settings/><span><b>Account settings</b><small>Review your preferences</small></span><ArrowUpRight size={16}/></Link>
+                <Link href="/dashboard/my-courses"><BookOpen/><span><b>My Courses</b><small>Your learning and course activity</small></span><ArrowUpRight size={16}/></Link>
+                <Link href="/dashboard/affiliate-link"><LinkIcon/><span><b>Affiliate Link</b><small>Your referral link and status</small></span><ArrowUpRight size={16}/></Link>
+                <Link href="/dashboard/wallet-transaction"><Wallet/><span><b>Wallet Transaction</b><small>Commission and payout activity</small></span><ArrowUpRight size={16}/></Link>
               </div>
             </article>
             <article className={styles.panel + ' ' + styles.noticePanel}>

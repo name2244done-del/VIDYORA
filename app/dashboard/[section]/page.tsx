@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUpRight, CircleUserRound, FileText } from 'lucide-react
 import { createClient } from '@/lib/supabase/server';
 import styles from '../dashboard.module.css';
 
-type Row = Record<string, string | number | null>;
+type Row = Record<string, string | number | boolean | null>;
 
 const config: Record<string, { title: string; description: string; role: string[]; columns: string[] }> = {
   learning: { title: 'My learning', description: 'Your course enrolments and learning activity.', role: ['student'], columns: ['course_id', 'enrolled_at', 'order_id'] },

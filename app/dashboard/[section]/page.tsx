@@ -1,0 +1,104 @@
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { ArrowLeft, ArrowUpRight, CircleUserRound, FileText } from 'lucide-react';
+import { createClient } from '@/lib/supabase/server';
+import styles from '../dashboard.module.css';
+
+type Row = Record<string, string | number | null>;
+
+const config: Record<string, { title: string; description: string; role: string[]; columns: string[] }> = {
+  learning: { title: 'My learning', description: 'Your course enrolments and learning activity.', role: ['student'], columns: ['course_id', 'enrolled_at', 'order_id'] },
+  referrals: { title: 'Referral activity', description: 'Your referral links and tracked visits.', role: ['affiliate'], columns: ['code', 'course_id', 'active', 'created_at'] },
+  commissions: { title: 'Commissions', description: 'Commission records connected to your account.', role: ['affiliate'], columns: ['amount_inr', 'commission_type', 'status', 'created_at'] },
+  wallet: { title: 'Wallet & payouts', description: 'Your payout requests and their current status.', role: ['affiliate'], columns: ['amount_inr', 'payout_method', 'status', 'created_at'] },
+  'my-courses': { title: 'My courses', description: 'Courses you own and their publishing status.', role: ['course_owner'], columns: ['title', 'status', 'price_inr', 'created_at'] },
+  users: { title: 'Users', description: 'VIDYORA account directory.', role: ['admin'], columns: ['full_name', 'email', 'created_at'] },
+  orders: { title: 'Orders', description: 'Order records across the platform.', role: ['admin'], columns: ['id', 'amount_inr', 'currency', 'status', 'created_at'] },
+  payouts: { title: 'Payout requests', description: 'Payout requests requiring platform review.', role: ['admin'], columns: ['user_id', 'amount_inr', 'payout_method', 'status', 'created_at'] },
+  profile: { title: 'Your profile', description: 'Basic profile information associated with your account.', role: ['student', 'course_owner', 'affiliate', 'admin'], columns: ['full_name', 'email', 'bio', 'website'] },
+  settings: { title: 'Account settings', description: 'Your sign-in identity and account preferences.', role: ['student', 'course_owner', 'affiliate', 'admin'], columns: ['email', 'created_at'] },
+};
+
+function display(value: unknown) {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'boolean') return value ? 'Active' : 'Inactive';
+  if (typeof value === 'number' && Number.isFinite(value)) return value.toLocaleString('en-IN');
+  const text = String(value);
+  if (/^\d{4}-\d\d-\d\dT/.test(text)) return new Date(text).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  return text.length > 42 ? text.slice(0, 39) + '…' : text;
+}
+
+export default async function DashboardSectionPage({ params }: { params: Promise<{ section: string }> }) {
+  const { section } = await params;
+  const page = config[section];
+  if (!page) notFound();
+
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/auth?next=/dashboard/' + section);
+
+  const [{ data: roles }, { data: profile }] = await Promise.all([
+    supabase.from('user_roles').select('role').eq('user_id', user.id),
+    supabase.from('profiles').select('full_name,email,bio,website,created_at').eq('id', user.id).maybeSingle(),
+  ]);
+  const names = (roles ?? []).map((item) => item.role.toLowerCase());
+  const role = names.includes('admin') ? 'admin' : names.includes('affiliate') ? 'affiliate' : names.includes('course_owner') || names.includes('instructor') ? 'course_owner' : 'student';
+  if (!page.role.includes(role)) notFound();
+
+  let records: Row[] = [];
+  if (section === 'learning') {
+    const { data } = await supabase.from('enrollments').select('course_id,enrolled_at,order_id').eq('user_id', user.id).order('enrolled_at', { ascending: false });
+    records = (data ?? []) as Row[];
+  } else if (section === 'referrals') {
+    const { data } = await supabase.from('affiliate_links').select('code,course_id,active,created_at').eq('affiliate_id', user.id).order('created_at', { ascending: false });
+    records = (data ?? []) as Row[];
+  } else if (section === 'commissions') {
+    const { data } = await supabase.from('commissions').select('amount_inr,commission_type,status,created_at').eq('payee_id', user.id).order('created_at', { ascending: false });
+    records = (data ?? []) as Row[];
+  } else if (section === 'wallet') {
+    const { data } = await supabase.from('payout_requests').select('amount_inr,payout_method,status,created_at').eq('user_id', user.id).order('created_at', { ascending: false });
+    records = (data ?? []) as Row[];
+  } else if (section === 'my-courses') {
+    const { data } = await supabase.from('courses').select('title,status,price_inr,created_at').eq('instructor_id', user.id).order('created_at', { ascending: false });
+    records = (data ?? []) as Row[];
+  } else if (section === 'users') {
+    const { data } = await supabase.from('profiles').select('full_name,email,created_at').order('created_at', { ascending: false }).limit(100);
+    records = (data ?? []) as Row[];
+  } else if (section === 'orders') {
+    const { data } = await supabase.from('orders').select('id,amount_inr,currency,status,created_at').order('created_at', { ascending: false }).limit(100);
+    records = (data ?? []) as Row[];
+  } else if (section === 'payouts') {
+    const { data } = await supabase.from('payout_requests').select('user_id,amount_inr,payout_method,status,created_at').order('created_at', { ascending: false }).limit(100);
+    records = (data ?? []) as Row[];
+  } else if (section === 'profile') {
+    records = profile ? [profile as Row] : [];
+  } else if (section === 'settings') {
+    records = [{ email: user.email ?? null, created_at: user.created_at }];
+  }
+
+  const columns = page.columns;
+  return (
+    <main className={styles.page}>
+      <aside className={styles.sidebar}>
+        <Link href="/" className={styles.brand}><span>V</span> VIDYORA<span className={styles.dot}>.</span></Link>
+        <div className={styles.sideLabel}>WORKSPACE</div>
+        <nav className={styles.nav}><Link href="/dashboard" className={styles.navLink}><ArrowLeft size={18}/>Back to overview</Link></nav>
+        <div className={styles.sideBottom}>
+          <Link href="/dashboard/profile"><CircleUserRound size={18}/> Profile</Link>
+          <Link href="/dashboard/settings"><FileText size={18}/> Settings</Link>
+        </div>
+      </aside>
+      <section className={styles.main}>
+        <header className={styles.topbar}><div><span className={styles.breadcrumb}>VIDYORA / WORKSPACE</span><h1>{page.title}</h1></div><Link href="/dashboard" className={styles.visitLink}>Dashboard <ArrowUpRight size={16}/></Link></header>
+        <div className={styles.content}>
+          <section className={styles.welcome}><div><span className={styles.eyebrow}>ACCOUNT WORKSPACE</span><h2>{page.title}</h2><p>{page.description}</p></div><div className={styles.welcomeIcon}><FileText size={27}/></div></section>
+          {section === 'settings' && <article className={styles.panel} style={{ marginTop: 18 }}><h3>Signed-in account</h3><p style={{ color: '#78867c', fontSize: 12, lineHeight: 1.8 }}>You are signed in as <b>{user.email}</b>. Password and email changes are managed through the authentication provider. Account access is controlled by your assigned VIDYORA role.</p><p style={{ color: '#78867c', fontSize: 11 }}>For security, this page does not expose authentication tokens or private credentials.</p></article>}
+          <article className={styles.panel} style={{ marginTop: 18, overflowX: 'auto' }}>
+            <div className={styles.panelHead}><div><span className={styles.eyebrow}>CONNECTED RECORDS</span><h3>{records.length} {records.length === 1 ? 'record' : 'records'}</h3></div></div>
+            {records.length ? <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 18, fontSize: 11, textAlign: 'left' }}><thead><tr>{columns.map((column) => <th key={column} style={{ padding: '12px 10px', color: '#78867c', borderBottom: '1px solid #e8ece6', whiteSpace: 'nowrap', fontWeight: 700 }}>{column.replaceAll('_', ' ')}</th>)}</tr></thead><tbody>{records.map((record, index) => <tr key={String(record.id ?? record.code ?? record.created_at ?? index)}>{columns.map((column) => <td key={column} style={{ padding: '13px 10px', borderBottom: '1px solid #edf0eb', color: '#314237', whiteSpace: 'nowrap', maxWidth: 220 }}>{display(record[column])}</td>)}</tr>)}</tbody></table> : <div style={{ padding: '34px 10px', textAlign: 'center', color: '#87948a', fontSize: 12 }}>No records to show yet. Once your account has activity, it will appear here.</div>}
+          </article>
+        </div>
+      </section>
+    </main>
+  );
+}

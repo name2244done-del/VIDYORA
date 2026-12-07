@@ -52,6 +52,7 @@ export default async function DashboardSectionPage({ params }: { params: Promise
     supabase.from('profiles').select('full_name,email,bio,website,created_at').eq('id', userId).maybeSingle(),
   ]);
   const roleRecords = (roles ?? []) as unknown as Pick<Tables<'user_roles'>, 'role'>[];
+  const profileRecord = profile as unknown as Pick<Tables<'profiles'>, 'full_name' | 'email' | 'bio' | 'website' | 'created_at'> | null;
   const names = roleRecords.map((item) => item.role.toLowerCase());
   const role = names.includes('admin') ? 'admin' : names.includes('affiliate') ? 'affiliate' : names.includes('course_owner') || names.includes('instructor') ? 'course_owner' : 'student';
   if (!page.role.includes(role)) notFound();
@@ -117,9 +118,9 @@ export default async function DashboardSectionPage({ params }: { params: Promise
     const { data } = await supabase.from('payout_requests').select('user_id,amount_inr,payout_method,status,created_at').order('created_at', { ascending: false }).limit(100);
     records = (data ?? []) as Row[];
   } else if (section === 'profile') {
-    records = profile ? [profile as Row] : [];
+    records = profileRecord ? [profileRecord as Row] : [];
   } else if (section === 'settings') {
-    records = [{ email: userEmail ?? null, created_at: profile?.created_at ?? null }];
+    records = [{ email: userEmail ?? null, created_at: profileRecord?.created_at ?? null }];
   }
 
   return (
@@ -146,7 +147,7 @@ export default async function DashboardSectionPage({ params }: { params: Promise
         <div className={styles.content}>
           <section className={styles.welcome}><div><span className={styles.eyebrow}>ACCOUNT WORKSPACE</span><h2>{page.title}</h2><p>{page.description}</p></div><div className={styles.welcomeIcon}><FileText size={27}/></div></section>
           {section === 'my-plan' && <p style={{ marginTop: 14, color: '#78867c', fontSize: 11 }}>These are the currently available VIDYORA packages. Your personally purchased plan will appear here once plan subscriptions are connected to an account record.</p>}
-          {section === 'profile' && <article className={styles.panel} style={{ marginTop: 18 }}><div className={styles.panelHead}><div><span className={styles.eyebrow}>PERSONAL INFORMATION</span><h3>Edit your profile</h3></div><CircleUserRound size={20}/></div><form action={updateProfile} style={{ display: 'grid', gap: 15, marginTop: 20, maxWidth: 650 }}><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Full name<input name="full_name" defaultValue={profile?.full_name ?? ''} maxLength={80} required style={fieldStyle}/></label><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Email (managed by sign-in)<input value={userEmail ?? ''} readOnly style={fieldStyle}/></label><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>About you<textarea name="bio" defaultValue={profile?.bio ?? ''} maxLength={500} rows={4} style={{ ...fieldStyle, resize: 'vertical' }}/></label><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Website<input name="website" type="url" defaultValue={profile?.website ?? ''} placeholder="https://example.com" style={fieldStyle}/></label><button className="btn" type="submit" style={{ justifySelf: 'start' }}>Save profile</button></form></article>}
+          {section === 'profile' && <article className={styles.panel} style={{ marginTop: 18 }}><div className={styles.panelHead}><div><span className={styles.eyebrow}>PERSONAL INFORMATION</span><h3>Edit your profile</h3></div><CircleUserRound size={20}/></div><form action={updateProfile} style={{ display: 'grid', gap: 15, marginTop: 20, maxWidth: 650 }}><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Full name<input name="full_name" defaultValue={profileRecord?.full_name ?? ''} maxLength={80} required style={fieldStyle}/></label><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Email (managed by sign-in)<input value={userEmail ?? ''} readOnly style={fieldStyle}/></label><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>About you<textarea name="bio" defaultValue={profileRecord?.bio ?? ''} maxLength={500} rows={4} style={{ ...fieldStyle, resize: 'vertical' }}/></label><label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Website<input name="website" type="url" defaultValue={profileRecord?.website ?? ''} placeholder="https://example.com" style={fieldStyle}/></label><button className="btn" type="submit" style={{ justifySelf: 'start' }}>Save profile</button></form></article>}
           {section === 'settings' && <article className={styles.panel} style={{ marginTop: 18 }}><h3>Signed-in account</h3><p style={{ color: '#78867c', fontSize: 12, lineHeight: 1.8 }}>You are signed in as <b>{userEmail}</b>. Password and email changes are managed through the authentication provider. Account access is controlled by your assigned VIDYORA role.</p><p style={{ color: '#78867c', fontSize: 11 }}>For security, this page does not expose authentication tokens or private credentials.</p></article>}
           {section !== 'profile' && <article className={styles.panel} style={{ marginTop: 18, overflowX: 'auto' }}>
             <div className={styles.panelHead}><div><span className={styles.eyebrow}>CONNECTED RECORDS</span><h3>{records.length} {records.length === 1 ? 'record' : 'records'}</h3></div></div>

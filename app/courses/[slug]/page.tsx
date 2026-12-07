@@ -13,10 +13,11 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
   const course = courseResult as Tables<'courses'> | null;
   if (!course) notFound();
 
-  const [{ data: instructor }, { data: sections }] = await Promise.all([
+  const [{ data: instructorResult }, { data: sections }] = await Promise.all([
     supabase.from('profiles').select('full_name').eq('id', course.instructor_id).maybeSingle(),
     supabase.from('course_sections').select('id,title,sort_order').eq('course_id', course.id).order('sort_order'),
   ]);
+  const instructor = instructorResult as unknown as Pick<Tables<'profiles'>, 'full_name'> | null;
   const sectionRows = (sections ?? []) as unknown as Tables<'course_sections'>[];
   const sectionIds = sectionRows.map((section) => section.id);
   const { data: lessons } = sectionIds.length

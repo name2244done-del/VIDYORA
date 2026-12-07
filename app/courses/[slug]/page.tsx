@@ -1,14 +1,16 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import type { Tables } from '@/types/database.types';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock3, GraduationCap } from 'lucide-react';
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data: course } = await supabase.from('courses')
+  const { data: courseResult } = await supabase.from('courses')
     .select('id,title,slug,summary,description,price_inr,old_price_inr,level,language,instructor_id')
     .eq('slug', slug).eq('status', 'published').eq('is_approved', true).maybeSingle();
+  const course = courseResult as Tables<'courses'> | null;
   if (!course) notFound();
 
   const [{ data: instructor }, { data: sections }] = await Promise.all([

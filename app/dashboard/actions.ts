@@ -3,10 +3,12 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import type { Tables } from '@/types/database.types';
 
 async function currentRole(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
   const { data } = await supabase.from('user_roles').select('role').eq('user_id', userId);
-  const roles = (data ?? []).map((row) => row.role.toLowerCase());
+  const roleRows = (data ?? []) as unknown as Pick<Tables<'user_roles'>, 'role'>[];
+  const roles = roleRows.map((row) => row.role.toLowerCase());
   return roles.includes('admin') ? 'admin' : roles.includes('course_owner') ? 'course_owner' : roles.includes('affiliate') ? 'affiliate' : 'student';
 }
 
@@ -117,7 +119,8 @@ export async function setAccountRole(formData: FormData) {
   if (targetId === user.id) throw new Error('You cannot change your own administrator account.');
 
   const { data: existing } = await supabase.from('user_roles').select('id,role').eq('user_id', targetId);
-  if ((existing ?? []).some((item) => item.role.toLowerCase() === 'admin')) throw new Error('Administrator accounts must be changed through a separate verified process.');
+  const existingRows = (existing ?? []) as unknown as Pick<Tables<'user_roles'>, 'id' | 'role'>[];
+  if (existingRows.some((item) => item.role.toLowerCase() === 'admin')) throw new Error('Administrator accounts must be changed through a separate verified process.');
 
   if (existing?.length) {
     const { error } = await supabase.from('user_roles').update({ role }).eq('user_id', targetId);

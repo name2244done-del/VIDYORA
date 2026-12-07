@@ -557,34 +557,39 @@ export type Database = {
       premium_packages: {
         Row: {
           active: boolean
-          affiliate_amount_inr: number
+          affiliate_amount_inr: number | null
           affiliate_percent: number
           course_count: number
           created_at: string
           id: string
           price_inr: number
           updated_at: string
-          vidyora_amount_inr: number
+          vidyora_amount_inr: number | null
           vidyora_percent: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
+          affiliate_amount_inr?: never
           affiliate_percent: number
           course_count: number
           created_at?: string
           id?: string
           price_inr: number
           updated_at?: string
+          vidyora_amount_inr?: never
           vidyora_percent: number
         }
         Update: {
           active?: boolean
+          affiliate_amount_inr?: never
           affiliate_percent?: number
           course_count?: number
           created_at?: string
           id?: string
           price_inr?: number
           updated_at?: string
+          vidyora_amount_inr?: never
           vidyora_percent?: number
         }
         Relationships: []

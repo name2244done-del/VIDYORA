@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowLeft, BookOpen, Save } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import type { Tables } from '@/types/database.types';
 import { createCourse } from '../../actions';
 import styles from '../../dashboard.module.css';
 
@@ -17,7 +18,9 @@ export default async function NewCoursePage() {
     supabase.from('user_roles').select('role').eq('user_id', userId),
     supabase.from('course_categories').select('id,name').order('name'),
   ]);
-  const roleNames = (roles ?? []).map((item) => item.role.toLowerCase());
+  const roleRows = (roles ?? []) as unknown as Pick<Tables<'user_roles'>, 'role'>[];
+  const categoryRows = (categories ?? []) as unknown as Pick<Tables<'course_categories'>, 'id' | 'name'>[];
+  const roleNames = roleRows.map((item) => item.role.toLowerCase());
   if (!roleNames.includes('admin') && !roleNames.includes('course_owner')) redirect('/dashboard');
 
   return <main className={styles.page}>
@@ -32,7 +35,7 @@ export default async function NewCoursePage() {
             <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Short summary<textarea name="summary" maxLength={240} rows={2} placeholder="What will students learn?" style={{ ...inputStyle, resize: 'vertical' }}/></label>
             <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Full description<textarea name="description" maxLength={12000} rows={6} placeholder="Describe the course, outcomes and who it is for." style={{ ...inputStyle, resize: 'vertical' }}/></label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 14 }}>
-              <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Category<select name="category_id" defaultValue="" style={inputStyle}><option value="">Choose a category</option>{(categories ?? []).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+              <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Category<select name="category_id" defaultValue="" style={inputStyle}><option value="">Choose a category</option>{categoryRows.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
               <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Level<select name="level" defaultValue="Beginner" style={inputStyle}><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>All levels</option></select></label>
               <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Language<input name="language" defaultValue="English" maxLength={40} style={inputStyle}/></label>
               <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Price (INR)<input name="price_inr" type="number" min="0" max="1000000" step="1" defaultValue="0" required style={inputStyle}/></label>

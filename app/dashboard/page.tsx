@@ -6,6 +6,7 @@ import {
   CreditCard, Receipt,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import type { Tables } from '@/types/database.types';
 import styles from './dashboard.module.css';
 
 type Role = 'student' | 'course_owner' | 'affiliate' | 'admin';
@@ -43,7 +44,8 @@ export default async function DashboardPage() {
     supabase.from('user_roles').select('role').eq('user_id', userId),
   ]);
 
-  const knownRoles = (roleRows ?? []).map((row) => row.role.toLowerCase()) as string[];
+  const roleRecords = (roleRows ?? []) as unknown as Pick<Tables<'user_roles'>, 'role'>[];
+  const knownRoles = roleRecords.map((row) => row.role.toLowerCase());
   const role: Role = knownRoles.includes('admin') ? 'admin'
     : knownRoles.includes('affiliate') ? 'affiliate'
     : knownRoles.includes('course_owner') || knownRoles.includes('instructor') ? 'course_owner'

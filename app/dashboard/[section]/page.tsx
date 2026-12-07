@@ -66,9 +66,10 @@ export default async function DashboardSectionPage({ params }: { params: Promise
       supabase.from('referral_clicks').select('*', { count: 'exact', head: true }).eq('affiliate_id', userId),
       supabase.from('commissions').select('amount_inr,status,created_at').eq('payee_id', userId).order('created_at', { ascending: false }).limit(50),
     ]);
+    const commissionRows = (commissions ?? []) as unknown as Pick<Tables<'commissions'>, 'amount_inr' | 'status' | 'created_at'>[];
     records = [
       { activity: 'Referral clicks', amount_inr: clicks ?? 0, status: 'Tracked', created_at: null },
-      ...((commissions ?? []).map((item) => ({ activity: 'Commission', amount_inr: item.amount_inr, status: item.status, created_at: item.created_at }))),
+      ...commissionRows.map((item) => ({ activity: 'Commission', amount_inr: item.amount_inr, status: item.status, created_at: item.created_at })),
     ] as Row[];
   } else if (section === 'affiliate-link') {
     const { data } = await supabase.from('affiliate_links').select('code,course_id,active,created_at').eq('affiliate_id', userId).order('created_at', { ascending: false });
@@ -81,9 +82,11 @@ export default async function DashboardSectionPage({ params }: { params: Promise
       supabase.from('commissions').select('amount_inr,status,created_at').eq('payee_id', userId).order('created_at', { ascending: false }).limit(100),
       supabase.from('payout_requests').select('amount_inr,status,created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(100),
     ]);
+    const commissionRows = (commissions ?? []) as unknown as Pick<Tables<'commissions'>, 'amount_inr' | 'status' | 'created_at'>[];
+    const payoutRows = (payouts ?? []) as unknown as Pick<Tables<'payout_requests'>, 'amount_inr' | 'status' | 'created_at'>[];
     records = [
-      ...((commissions ?? []).map((item) => ({ activity: 'Commission', ...item }))),
-      ...((payouts ?? []).map((item) => ({ activity: 'Payout request', ...item }))),
+      ...commissionRows.map((item) => ({ activity: 'Commission', ...item })),
+      ...payoutRows.map((item) => ({ activity: 'Payout request', ...item })),
     ].sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? ''))) as Row[];
   } else if (section === 'referrals') {
     const { data } = await supabase.from('affiliate_links').select('code,course_id,active,created_at').eq('affiliate_id', userId).order('created_at', { ascending: false });

@@ -40,7 +40,8 @@ export default async function DashboardSectionPage({ params }: { params: Promise
   if (!page) notFound();
 
   const supabase = await createClient();
-  const { data: { claims }, error: claimsError } = await supabase.auth.getClaims();
+  const { data: jwt, error: claimsError } = await supabase.auth.getClaims();
+  const claims = jwt?.claims;
   const userId = claims?.sub;
   const userEmail = typeof claims?.email === 'string' ? claims.email : null;
   if (claimsError || !userId) redirect('/auth?next=/dashboard/' + section);

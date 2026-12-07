@@ -33,7 +33,8 @@ function Metric({ label, value, note, icon: Icon }: { label: string; value: stri
 
 export default async function DashboardPage() {
   const supabase = await createClient();
-  const { data: { claims }, error: claimsError } = await supabase.auth.getClaims();
+  const { data: jwt, error: claimsError } = await supabase.auth.getClaims();
+  const claims = jwt?.claims;
   const userId = claims?.sub;
   if (claimsError || !userId) redirect('/auth?next=/dashboard');
 

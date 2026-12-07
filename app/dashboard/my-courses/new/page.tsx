@@ -9,10 +9,11 @@ const inputStyle = { width: '100%', border: '1px solid #e3e9e0', borderRadius: 8
 
 export default async function NewCoursePage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/auth?next=/dashboard/my-courses/new');
+  const { data: { claims }, error: claimsError } = await supabase.auth.getClaims();
+  const userId = claims?.sub;
+  if (claimsError || !userId) redirect('/auth?next=/dashboard/my-courses/new');
   const [{ data: roles }, { data: categories }] = await Promise.all([
-    supabase.from('user_roles').select('role').eq('user_id', user.id),
+    supabase.from('user_roles').select('role').eq('user_id', userId),
     supabase.from('course_categories').select('id,name').order('name'),
   ]);
   const roleNames = (roles ?? []).map((item) => item.role.toLowerCase());

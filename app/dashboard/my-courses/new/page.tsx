@@ -9,7 +9,8 @@ const inputStyle = { width: '100%', border: '1px solid #e3e9e0', borderRadius: 8
 
 export default async function NewCoursePage() {
   const supabase = await createClient();
-  const { data: { claims }, error: claimsError } = await supabase.auth.getClaims();
+  const { data: jwt, error: claimsError } = await supabase.auth.getClaims();
+  const claims = jwt?.claims;
   const userId = claims?.sub;
   if (claimsError || !userId) redirect('/auth?next=/dashboard/my-courses/new');
   const [{ data: roles }, { data: categories }] = await Promise.all([

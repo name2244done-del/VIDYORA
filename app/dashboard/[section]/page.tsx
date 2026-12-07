@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, CircleUserRound, FileText, BookOpen, LayoutDashboard, Link as LinkIcon, CreditCard, Wallet, Receipt } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
+import type { Tables } from '@/types/database.types';
 import styles from '../dashboard.module.css';
 import { updateProfile } from '../actions';
 
@@ -50,7 +51,8 @@ export default async function DashboardSectionPage({ params }: { params: Promise
     supabase.from('user_roles').select('role').eq('user_id', userId),
     supabase.from('profiles').select('full_name,email,bio,website,created_at').eq('id', userId).maybeSingle(),
   ]);
-  const names = (roles ?? []).map((item) => item.role.toLowerCase());
+  const roleRecords = (roles ?? []) as unknown as Pick<Tables<'user_roles'>, 'role'>[];
+  const names = roleRecords.map((item) => item.role.toLowerCase());
   const role = names.includes('admin') ? 'admin' : names.includes('affiliate') ? 'affiliate' : names.includes('course_owner') || names.includes('instructor') ? 'course_owner' : 'student';
   if (!page.role.includes(role)) notFound();
 

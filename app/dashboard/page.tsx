@@ -33,12 +33,13 @@ function Metric({ label, value, note, icon: Icon }: { label: string; value: stri
 
 export default async function DashboardPage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/auth?next=/dashboard');
+  const { data: { claims }, error: claimsError } = await supabase.auth.getClaims();
+  const userId = claims?.sub;
+  if (claimsError || !userId) redirect('/auth?next=/dashboard');
 
   const [{ data: profile }, { data: roleRows }] = await Promise.all([
-    supabase.from('profiles').select('full_name,email,avatar_url').eq('id', user.id).maybeSingle(),
-    supabase.from('user_roles').select('role').eq('user_id', user.id),
+    supabase.from('profiles').select('full_name,email,avatar_url').eq('id', userId).maybeSingle(),
+    supabase.from('user_roles').select('role').eq('user_id', userId),
   ]);
 
   const knownRoles = (roleRows ?? []).map((row) => row.role.toLowerCase()) as string[];
@@ -52,8 +53,8 @@ export default async function DashboardPage() {
 
   if (role === 'student') {
     const [{ count: enrolled }, { count: completed }] = await Promise.all([
-      supabase.from('enrollments').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
-      supabase.from('lesson_progress').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('completed', true),
+      supabase.from('enrollments').select('*', { count: 'exact', head: true }).eq('user_id', userId),
+      supabase.from('lesson_progress').select('*', { count: 'exact', head: true }).eq('user_id', userId).eq('completed', true),
     ]);
     metrics.push(
       { label: 'Enrolled courses', value: enrolled === null ? '—' : String(enrolled), note: 'Your active learning', icon: BookOpen },
@@ -62,9 +63,9 @@ export default async function DashboardPage() {
     );
   } else if (role === 'affiliate') {
     const [{ count: clicks }, { data: commissions }, { data: affiliate }] = await Promise.all([
-      supabase.from('referral_clicks').select('*', { count: 'exact', head: true }).eq('affiliate_id', user.id),
-      supabase.from('commissions').select('amount_inr,status').eq('payee_id', user.id),
-      supabase.from('affiliate_profiles').select('referral_code,status').eq('user_id', user.id).maybeSingle(),
+      supabase.from('referral_clicks').select('*', { count: 'exact', head: true }).eq('affiliate_id', userId),
+      supabase.from('commissions').select('amount_inr,status').eq('payee_id', userId),
+      supabase.from('affiliate_profiles').select('referral_code,status').eq('user_id', userId).maybeSingle(),
     ]);
     const earned = (commissions ?? []).filter((item) => ['approved', 'paid'].includes(item.status.toLowerCase())).reduce((sum, item) => sum + Number(item.amount_inr || 0), 0);
     const pending = (commissions ?? []).filter((item) => item.status.toLowerCase() === 'pending').reduce((sum, item) => sum + Number(item.amount_inr || 0), 0);
@@ -78,8 +79,8 @@ export default async function DashboardPage() {
     }
   } else if (role === 'course_owner') {
     const [{ count: courses }, { data: ownedCourses }] = await Promise.all([
-      supabase.from('courses').select('*', { count: 'exact', head: true }).eq('instructor_id', user.id),
-      supabase.from('courses').select('id').eq('instructor_id', user.id),
+      supabase.from('courses').select('*', { count: 'exact', head: true }).eq('instructor_id', userId),
+      supabase.from('courses').select('id').eq('instructor_id', userId),
     ]);
     const courseIds = (ownedCourses ?? []).map((course) => course.id);
     const { count: learners } = courseIds.length

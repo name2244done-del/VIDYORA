@@ -70,8 +70,9 @@ export default async function DashboardPage() {
       supabase.from('commissions').select('amount_inr,status').eq('payee_id', userId),
       supabase.from('affiliate_profiles').select('referral_code,status').eq('user_id', userId).maybeSingle(),
     ]);
-    const earned = (commissions ?? []).filter((item) => ['approved', 'paid'].includes(item.status.toLowerCase())).reduce((sum, item) => sum + Number(item.amount_inr || 0), 0);
-    const pending = (commissions ?? []).filter((item) => item.status.toLowerCase() === 'pending').reduce((sum, item) => sum + Number(item.amount_inr || 0), 0);
+    const commissionRows = (commissions ?? []) as unknown as Pick<Tables<'commissions'>, 'amount_inr' | 'status'>[];
+    const earned = commissionRows.filter((item) => ['approved', 'paid'].includes(item.status.toLowerCase())).reduce((sum, item) => sum + Number(item.amount_inr || 0), 0);
+    const pending = commissionRows.filter((item) => item.status.toLowerCase() === 'pending').reduce((sum, item) => sum + Number(item.amount_inr || 0), 0);
     metrics.push(
       { label: 'Referral clicks', value: clicks === null ? '—' : String(clicks), note: 'Tracked referral visits', icon: Users },
       { label: 'Approved earnings', value: commissions === null ? '—' : money(earned), note: 'Approved or paid commissions', icon: Wallet },

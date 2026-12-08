@@ -117,13 +117,20 @@ export default async function DashboardPage() {
     { href: '/dashboard/affiliate-link', label: 'Affiliate Link', icon: LinkIcon },
     { href: '/dashboard/my-plan', label: 'My Plan', icon: CreditCard },
     { href: '/dashboard/wallet-transaction', label: 'Wallet Transaction', icon: Receipt },
+    ...(role === 'admin' ? [
+      { href: '/dashboard/payment-requests', label: 'Payment Requests', icon: CreditCard },
+      { href: '/dashboard/withdrawals', label: 'Withdrawals', icon: Wallet },
+      { href: '/dashboard/payment-settings', label: 'Payment Settings', icon: Activity },
+      { href: '/dashboard/courses', label: 'Course Review', icon: BookOpen },
+      { href: '/dashboard/users', label: 'Users', icon: Users },
+    ] : []),
   ];
 
   return (
     <main className={styles.page}>
       <aside className={styles.sidebar}>
         <Link href="/" className={styles.brand}><span>V</span> VIDYORA<span className={styles.dot}>.</span></Link>
-        <div className={styles.sideLabel}>WORKSPACE</div>
+        <div className={styles.sideLabel}>{role === 'admin' ? 'ADMIN & WORKSPACE' : 'WORKSPACE'}</div>
         <nav className={styles.nav}>
           {nav.map(({ href, label, icon: Icon }) => (
             <Link href={href} key={href} className={styles.navLink}><Icon size={18} />{label}</Link>

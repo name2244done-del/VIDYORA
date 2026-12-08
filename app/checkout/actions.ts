@@ -25,5 +25,11 @@ export async function submitPlanPaymentRequest(formData: FormData) {
   }).select('request_token').single();
 
   if (error || !data) throw new Error(error?.message ?? 'Your payment request could not be submitted.');
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) {
+    const { error: attachError } = await supabase.rpc('attach_plan_payment_request', { p_request_token: data.request_token });
+    if (attachError) throw new Error(attachError.message);
+    redirect('/dashboard/my-plan?request=submitted');
+  }
   redirect(`/auth?ref=${encodeURIComponent(referralCode)}&request=${encodeURIComponent(data.request_token)}`);
 }

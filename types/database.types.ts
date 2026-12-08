@@ -946,6 +946,16 @@ export type Database = {
         Args: { p_note?: string; p_request_id: string }
         Returns: undefined
       }
+      submit_plan_payment_request: {
+        Args: {
+          p_plan_id: string
+          p_referral_code: string
+          p_customer_name: string
+          p_mobile_number: string
+          p_transaction_id: string
+        }
+        Returns: string
+      }
       attach_plan_payment_request: {
         Args: { p_request_token: string }
         Returns: boolean

@@ -947,6 +947,7 @@ export type Database = {
         Args: { p_request_token: string }
         Returns: boolean
       }
+      is_valid_affiliate_link: { Args: { p_code: string }; Returns: boolean }
       request_affiliate_payout: {
         Args: {
           p_account_holder_name?: string
@@ -958,6 +959,7 @@ export type Database = {
         }
         Returns: string
       }
+      track_affiliate_click: { Args: { p_code: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

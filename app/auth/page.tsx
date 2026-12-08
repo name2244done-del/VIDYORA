@@ -114,7 +114,7 @@ export default function AuthPage() {
         {message && <p role="status" style={{ marginTop: 16, color: '#536b58', fontSize: 13, lineHeight: 1.6 }}>{message}</p>}
         <p style={{ marginTop: 22, fontSize: 13, color: '#718077' }}>
           {mode === 'login' ? (
-            affiliateCode ? <>New to VIDYORA? <button onClick={() => { setMode('signup'); setMessage(''); }} style={{ border: 0, padding: 0, background: 'none', color: '#315d45', fontWeight: 700, cursor: 'pointer' }}>Create account using this affiliate link</button></> : 'New accounts are created after choosing a plan and submitting a payment request through an affiliate link.'
+            affiliateCode && paymentRequestToken ? <>New to VIDYORA? <button onClick={() => { setMode('signup'); setMessage(''); }} style={{ border: 0, padding: 0, background: 'none', color: '#315d45', fontWeight: 700, cursor: 'pointer' }}>Create account using this affiliate link</button></> : 'New accounts are created after choosing a plan and submitting a payment request through an affiliate link.'
           ) : (
             <>Already have an account? <button onClick={() => { setMode('login'); setMessage(''); }} style={{ border: 0, padding: 0, background: 'none', color: '#315d45', fontWeight: 700, cursor: 'pointer' }}>Log in</button></>
           )}

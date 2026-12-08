@@ -32,6 +32,7 @@ export async function submitPlanPaymentRequest(formData: FormData) {
   // to be signed in on this browser (for example, the site owner's admin session).
   // Force an explicit signup/login for the actual purchaser, then link the request
   // from the auth page after that person authenticates.
-  await supabase.auth.signOut();
+  const { error: signOutError } = await supabase.auth.signOut();
+  if (signOutError) backToCheckout('session-reset-failed');
   redirect(`/auth?ref=${encodeURIComponent(referralCode)}&request=${encodeURIComponent(safeRequestToken)}`);
 }

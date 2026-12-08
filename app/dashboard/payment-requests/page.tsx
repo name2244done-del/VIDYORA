@@ -21,7 +21,7 @@ export default async function PaymentRequestsPage() {
   const planIds = [...new Set((requests ?? []).flatMap((r) => [r.plan_id,r.previous_plan_id].filter(Boolean) as string[]))];
   const userIds = [...new Set((requests ?? []).map((r) => r.user_id).filter(Boolean) as string[])];
   const [{ data: plans }, { data: profiles }] = await Promise.all([
-    planIds.length ? supabase.from('premium_packages').select('id,course_count,price_inr').in('id', planIds) : Promise.resolve({data:[] as {id:string;course_count:number}[]}),
+    planIds.length ? supabase.from('premium_packages').select('id,course_count,price_inr').in('id', planIds) : Promise.resolve({data:[] as {id:string;course_count:number;price_inr:number}[]}),
     userIds.length ? supabase.from('profiles').select('id,full_name,email').in('id', userIds) : Promise.resolve({data:[] as {id:string;full_name:string|null;email:string|null}[]}),
   ]);
   const planMap = new Map((plans ?? []).map((p) => [p.id, p]));

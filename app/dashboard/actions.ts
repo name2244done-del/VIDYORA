@@ -157,7 +157,7 @@ export async function rejectPlanPayment(formData: FormData) {
   const requestId = String(formData.get('request_id') ?? '');
   const note = String(formData.get('note') ?? '').trim().slice(0, 500);
   if (!requestId) throw new Error('Missing payment request.');
-  const { error } = await supabase.rpc('admin_reject_plan_payment', { p_request_id: requestId, p_note: note || null });
+  const { error } = await supabase.rpc('admin_reject_plan_payment', { p_request_id: requestId, p_note: note || undefined });
   if (error) throw new Error(error.message);
   revalidatePath('/dashboard/payment-requests');
   redirect('/dashboard/payment-requests?updated=rejected');
@@ -172,10 +172,10 @@ export async function requestAffiliatePayout(formData: FormData) {
   const { error } = await supabase.rpc('request_affiliate_payout', {
     p_amount: amount,
     p_method: method,
-    p_upi_id: String(formData.get('upi_id') ?? '').trim() || null,
-    p_account_holder_name: String(formData.get('account_holder_name') ?? '').trim() || null,
-    p_bank_account_number: String(formData.get('bank_account_number') ?? '').trim() || null,
-    p_ifsc_code: String(formData.get('ifsc_code') ?? '').trim().toUpperCase() || null,
+    p_upi_id: String(formData.get('upi_id') ?? '').trim() || undefined,
+    p_account_holder_name: String(formData.get('account_holder_name') ?? '').trim() || undefined,
+    p_bank_account_number: String(formData.get('bank_account_number') ?? '').trim() || undefined,
+    p_ifsc_code: String(formData.get('ifsc_code') ?? '').trim().toUpperCase() || undefined,
   });
   if (error) throw new Error(error.message);
   revalidatePath('/dashboard');

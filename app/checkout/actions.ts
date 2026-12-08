@@ -28,11 +28,10 @@ export async function submitPlanPaymentRequest(formData: FormData) {
   if (requestToken === null) backToCheckout('submit-failed');
   const safeRequestToken = String(requestToken);
 
-  const { data: { user } } = await supabase.auth.getUser();
-  if (user) {
-    const { error: attachError } = await supabase.rpc('attach_plan_payment_request', { p_request_token: safeRequestToken });
-    if (attachError) redirect(`/auth?ref=${encodeURIComponent(referralCode)}&request=${encodeURIComponent(safeRequestToken)}`);
-    redirect('/dashboard/my-plan?request=submitted');
-  }
+  // Never attach a newly submitted payment request to whichever account happens
+  // to be signed in on this browser (for example, the site owner's admin session).
+  // Force an explicit signup/login for the actual purchaser, then link the request
+  // from the auth page after that person authenticates.
+  await supabase.auth.signOut();
   redirect(`/auth?ref=${encodeURIComponent(referralCode)}&request=${encodeURIComponent(safeRequestToken)}`);
 }

@@ -253,7 +253,7 @@ export async function createMembershipPlan(formData: FormData) {
   if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
   const price = Number(formData.get('price_inr'));
   const courseCount = Number(formData.get('course_count'));
-  const affiliatePercent = Number(formData.get('affiliate_percent'));
+  const affiliatePercent = Number(formData.get('affiliate_percent') ?? 70);
   if (!Number.isFinite(price) || price < 1 || price > 1000000) throw new Error('Enter a valid plan price.');
   if (!Number.isInteger(courseCount) || courseCount < 1 || courseCount > 500) throw new Error('Course count must be between 1 and 500.');
   if (!Number.isFinite(affiliatePercent) || affiliatePercent < 0 || affiliatePercent > 100) throw new Error('Affiliate commission must be between 0 and 100%.');

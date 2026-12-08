@@ -222,6 +222,7 @@ export type Database = {
           language: string
           level: string
           old_price_inr: number | null
+          pdf_path: string | null
           price_inr: number
           published_at: string | null
           slug: string
@@ -242,6 +243,7 @@ export type Database = {
           language?: string
           level?: string
           old_price_inr?: number | null
+          pdf_path?: string | null
           price_inr?: number
           published_at?: string | null
           slug: string
@@ -261,6 +263,7 @@ export type Database = {
           language?: string
           level?: string
           old_price_inr?: number | null
+          pdf_path?: string | null
           price_inr?: number
           published_at?: string | null
           slug?: string

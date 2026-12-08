@@ -654,6 +654,9 @@ export type Database = {
           id: string
           mobile_number: string
           plan_id: string
+          previous_plan_id: string | null
+          request_type: string
+          upgrade_from_request_id: string | null
           referral_code: string
           request_token: string
           reviewed_at: string | null
@@ -675,6 +678,9 @@ export type Database = {
           id?: string
           mobile_number: string
           plan_id: string
+          previous_plan_id?: string | null
+          request_type?: string
+          upgrade_from_request_id?: string | null
           referral_code: string
           request_token?: string
           reviewed_at?: string | null
@@ -695,6 +701,9 @@ export type Database = {
           id?: string
           mobile_number?: string
           plan_id?: string
+          previous_plan_id?: string | null
+          request_type?: string
+          upgrade_from_request_id?: string | null
           referral_code?: string
           request_token?: string
           reviewed_at?: string | null
@@ -705,6 +714,20 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "plan_payment_requests_previous_plan_id_fkey"
+            columns: ["previous_plan_id"]
+            isOneToOne: false
+            referencedRelation: "premium_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_payment_requests_upgrade_from_request_id_fkey"
+            columns: ["upgrade_from_request_id"]
+            isOneToOne: false
+            referencedRelation: "plan_payment_requests"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "plan_payment_requests_affiliate_id_fkey"
             columns: ["affiliate_id"]
@@ -945,6 +968,15 @@ export type Database = {
       admin_reject_plan_payment: {
         Args: { p_note?: string; p_request_id: string }
         Returns: undefined
+      }
+      submit_plan_upgrade_request: {
+        Args: {
+          p_plan_id: string
+          p_customer_name: string
+          p_mobile_number: string
+          p_transaction_id: string
+        }
+        Returns: string
       }
       submit_plan_payment_request: {
         Args: {

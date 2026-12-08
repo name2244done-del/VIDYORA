@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { saveCoursePdfPath } from '../../../actions';
 
 export default function CoursePdfUploadForm({ courseId }: { courseId: string }) {
+  const router=useRouter();
   const [file,setFile]=useState<File|null>(null);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
@@ -32,6 +34,8 @@ export default function CoursePdfUploadForm({ courseId }: { courseId: string }) 
       if(error) throw error;
       await saveCoursePdfPath(courseId,path);
       setMessage('PDF uploaded successfully.');
+      setFile(null);
+      router.refresh();
     }catch(error){
       setMessage(error instanceof Error?error.message:'Upload failed. Please try again.');
     }finally{setBusy(false);}

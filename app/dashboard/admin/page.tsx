@@ -73,7 +73,7 @@ export default async function AdminPage() {
     <section className={styles.main}>
       <header className={styles.topbar}><div><small>VIDYORA / ADMINISTRATION</small><h1>Control centre</h1></div><Link href="/" className={styles.site}>View website <ArrowUpRight size={15}/></Link></header>
       <div className={styles.content}>
-        <section className={styles.hero}><div><small><ShieldCheck size={13}/> ADMINISTRATOR WORKSPACE</small><h2>Good day, {name}.</h2><p>Manage users, learning content, payments, affiliates and platform operations in one place.</p></div><ChartNoAxesCombined size={38}/></section>
+        <section className={styles.hero}><div><small><ShieldCheck size={13}/> ADMINISTRATOR WORKSPACE</small><h2>Good day, {name}.</h2><p>Manage users, learning content, payments, affiliates and platform operations in one place.</p></div><BarChart3 size={38}/></section>
         <div className={styles.heading}><div><small>PLATFORM SNAPSHOT</small><h2>Overview</h2></div><span><i/> Connected to Supabase</span></div>
         <div className={styles.cards}>{cards.map(([label,value,note,Icon]) => <article className={styles.card} key={label}><div><span>{label}</span><i><Icon size={18}/></i></div><b>{Number(value).toLocaleString('en-IN')}</b><small>{note}</small></article>)}</div>
         <div className={styles.moneyCards}>

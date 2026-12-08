@@ -246,3 +246,58 @@ export async function saveCoursePdfPath(courseId: string, pdfPath: string) {
   revalidatePath(`/courses/${course.slug}`);
   return { success: true };
 }
+
+export async function createMembershipPlan(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
+  const price = Number(formData.get('price_inr'));
+  const courseCount = Number(formData.get('course_count'));
+  const affiliatePercent = Number(formData.get('affiliate_percent'));
+  if (!Number.isFinite(price) || price < 1 || price > 1000000) throw new Error('Enter a valid plan price.');
+  if (!Number.isInteger(courseCount) || courseCount < 1 || courseCount > 500) throw new Error('Course count must be between 1 and 500.');
+  if (!Number.isFinite(affiliatePercent) || affiliatePercent < 0 || affiliatePercent > 100) throw new Error('Affiliate commission must be between 0 and 100%.');
+  const vidyoraPercent = 100 - affiliatePercent;
+  const { error } = await supabase.from('premium_packages').insert({
+    price_inr: price, course_count: courseCount,
+    affiliate_percent: affiliatePercent, vidyora_percent: vidyoraPercent,
+    affiliate_amount_inr: Number((price * affiliatePercent / 100).toFixed(2)),
+    vidyora_amount_inr: Number((price * vidyoraPercent / 100).toFixed(2)),
+    active: formData.get('active') === 'on',
+    updated_at: new Date().toISOString(),
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath('/dashboard/membership-plans');
+  revalidatePath('/plans');
+  revalidatePath('/dashboard/admin');
+  redirect('/dashboard/membership-plans?created=1');
+}
+
+export async function updateMembershipPlan(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
+  const id = String(formData.get('plan_id') ?? '');
+  const price = Number(formData.get('price_inr'));
+  const courseCount = Number(formData.get('course_count'));
+  const affiliatePercent = Number(formData.get('affiliate_percent'));
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error('Invalid membership plan.');
+  if (!Number.isFinite(price) || price < 1 || price > 1000000) throw new Error('Enter a valid plan price.');
+  if (!Number.isInteger(courseCount) || courseCount < 1 || courseCount > 500) throw new Error('Course count must be between 1 and 500.');
+  if (!Number.isFinite(affiliatePercent) || affiliatePercent < 0 || affiliatePercent > 100) throw new Error('Affiliate commission must be between 0 and 100%.');
+  const vidyoraPercent = 100 - affiliatePercent;
+  const { error } = await supabase.from('premium_packages').update({
+    price_inr: price, course_count: courseCount,
+    affiliate_percent: affiliatePercent, vidyora_percent: vidyoraPercent,
+    affiliate_amount_inr: Number((price * affiliatePercent / 100).toFixed(2)),
+    vidyora_amount_inr: Number((price * vidyoraPercent / 100).toFixed(2)),
+    active: formData.get('active') === 'on',
+    updated_at: new Date().toISOString(),
+  }).eq('id', id);
+  if (error) throw new Error(error.message);
+  revalidatePath('/dashboard/membership-plans');
+  revalidatePath('/plans');
+  revalidatePath('/dashboard/admin');
+  redirect('/dashboard/membership-plans?updated=1');
+}
+

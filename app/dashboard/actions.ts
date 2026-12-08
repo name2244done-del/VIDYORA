@@ -257,6 +257,8 @@ export async function createMembershipPlan(formData: FormData) {
   if (!Number.isFinite(price) || price < 1 || price > 1000000) throw new Error('Enter a valid plan price.');
   if (!Number.isInteger(courseCount) || courseCount < 1 || courseCount > 500) throw new Error('Course count must be between 1 and 500.');
   if (!Number.isFinite(affiliatePercent) || affiliatePercent < 0 || affiliatePercent > 100) throw new Error('Affiliate commission must be between 0 and 100%.');
+  const { data: existingPrice } = await supabase.from('premium_packages').select('id').eq('price_inr', price).maybeSingle();
+  if (existingPrice) redirect('/dashboard/membership-plans?error=duplicate-price');
   const vidyoraPercent = 100 - affiliatePercent;
   const { error } = await supabase.from('premium_packages').insert({
     price_inr: price, course_count: courseCount,
@@ -264,6 +266,7 @@ export async function createMembershipPlan(formData: FormData) {
     active: formData.get('active') === 'on',
     updated_at: new Date().toISOString(),
   });
+  if (error?.code === '23505') redirect('/dashboard/membership-plans?error=duplicate-price');
   if (error) throw new Error(error.message);
   revalidatePath('/dashboard/membership-plans');
   revalidatePath('/plans');
@@ -283,6 +286,8 @@ export async function updateMembershipPlan(formData: FormData) {
   if (!Number.isFinite(price) || price < 1 || price > 1000000) throw new Error('Enter a valid plan price.');
   if (!Number.isInteger(courseCount) || courseCount < 1 || courseCount > 500) throw new Error('Course count must be between 1 and 500.');
   if (!Number.isFinite(affiliatePercent) || affiliatePercent < 0 || affiliatePercent > 100) throw new Error('Affiliate commission must be between 0 and 100%.');
+  const { data: existingPrice } = await supabase.from('premium_packages').select('id').eq('price_inr', price).neq('id', id).maybeSingle();
+  if (existingPrice) redirect('/dashboard/membership-plans?error=duplicate-price');
   const vidyoraPercent = 100 - affiliatePercent;
   const { error } = await supabase.from('premium_packages').update({
     price_inr: price, course_count: courseCount,
@@ -290,6 +295,7 @@ export async function updateMembershipPlan(formData: FormData) {
     active: formData.get('active') === 'on',
     updated_at: new Date().toISOString(),
   }).eq('id', id);
+  if (error?.code === '23505') redirect('/dashboard/membership-plans?error=duplicate-price');
   if (error) throw new Error(error.message);
   revalidatePath('/dashboard/membership-plans');
   revalidatePath('/plans');

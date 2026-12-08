@@ -205,7 +205,7 @@ export async function rejectPayout(formData: FormData) {
   const requestId = String(formData.get('request_id') ?? '');
   const note = String(formData.get('note') ?? '').trim().slice(0, 500);
   if (!requestId) throw new Error('Missing withdrawal request.');
-  const { error } = await supabase.rpc('admin_reject_payout', { p_request_id: requestId, p_note: note || null });
+  const { error } = await supabase.rpc('admin_reject_payout', { p_request_id: requestId, p_note: note || undefined });
   if (error) throw new Error(error.message);
   revalidatePath('/dashboard/withdrawals');
   revalidatePath('/dashboard/wallet-transaction');

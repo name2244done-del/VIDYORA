@@ -31,11 +31,11 @@ export default async function MembershipPlansPage({ searchParams }: { searchPara
       {params.updated ? <div className={styles.notice}><CheckCircle2 size={16}/> Membership plan updated.</div> : null}
       <div className={styles.stats}><article><span>Total plans</span><b>{plans.length}</b></article><article><span>Available on website</span><b>{activeCount}</b></article><article><span>Inactive</span><b>{plans.length-activeCount}</b></article></div>
       <section className={styles.panel}>
-        <div className={styles.panelHead}><div><small>NEW MEMBERSHIP</small><h2><Plus size={18}/> Add a plan</h2><p>Commission split is calculated automatically. VIDYORA receives the remaining percentage.</p></div></div>
+        <div className={styles.panelHead}><div><small>NEW MEMBERSHIP</small><h2><Plus size={18}/> Add a plan</h2><p>Commission split is calculated automatically. The affiliate receives 70%; VIDYORA retains 30%.</p></div></div>
         <form action={createMembershipPlan} className={styles.createGrid}>
           <label>Plan price (₹)<input name="price_inr" type="number" min="1" max="1000000" step="1" placeholder="e.g. 2500" required/></label>
           <label>Included courses<input name="course_count" type="number" min="1" max="500" step="1" placeholder="e.g. 6" required/></label>
-          <label>Affiliate commission (%)<input name="affiliate_percent" type="number" min="0" max="100" step="0.01" defaultValue="30" required/></label>
+          <label>Affiliate commission (%)<input name="affiliate_percent" type="number" min="0" max="100" step="0.01" defaultValue="70" required/></label>
           <label className={styles.check}><input type="checkbox" name="active" defaultChecked/> Publish on website immediately</label>
           <button type="submit">Create membership plan <Plus size={16}/></button>
         </form>
@@ -48,7 +48,7 @@ export default async function MembershipPlansPage({ searchParams }: { searchPara
           <input type="hidden" name="plan_id" value={plan.id}/>
           <label>Price (₹)<input name="price_inr" type="number" min="1" max="1000000" step="1" defaultValue={Number(plan.price_inr)} required/></label>
           <label>Courses<input name="course_count" type="number" min="1" max="500" step="1" defaultValue={plan.course_count} required/></label>
-          <label>Affiliate %<input name="affiliate_percent" type="number" min="0" max="100" step="0.01" defaultValue={Number(plan.affiliate_percent)} required/></label>
+          <label>Affiliate commission (%)<input name="affiliate_percent" type="number" min="0" max="100" step="0.01" defaultValue={Number(plan.affiliate_percent)} required/></label>
           <label className={styles.check}><input type="checkbox" name="active" defaultChecked={plan.active}/> Visible on website</label>
           <button type="submit">Save changes</button>
         </form>

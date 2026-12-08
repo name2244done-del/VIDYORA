@@ -244,5 +244,5 @@ export async function saveCoursePdfPath(courseId: string, pdfPath: string) {
   revalidatePath('/dashboard/courses');
   revalidatePath(`/dashboard/courses/${courseId}/pdf`);
   revalidatePath(`/courses/${course.slug}`);
-  redirect(`/dashboard/courses/${courseId}/pdf?saved=1`);
+  return { success: true };
 }

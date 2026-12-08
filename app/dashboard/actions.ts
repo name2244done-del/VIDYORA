@@ -140,7 +140,9 @@ export async function approvePlanPayment(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
   const requestId = String(formData.get('request_id') ?? '');
+  const confirmation = String(formData.get('confirm_approval') ?? '');
   if (!requestId) throw new Error('Missing payment request.');
+  if (confirmation !== 'yes') throw new Error('Explicit approval confirmation is required.');
   const { error } = await supabase.rpc('admin_approve_plan_payment', { p_request_id: requestId });
   if (error) throw new Error(error.message);
   revalidatePath('/dashboard');

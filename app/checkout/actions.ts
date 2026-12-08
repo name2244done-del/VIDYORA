@@ -11,25 +11,26 @@ export async function submitPlanPaymentRequest(formData: FormData) {
   const mobileNumber = String(formData.get('mobile_number') ?? '').trim().slice(0, 20);
   const transactionId = String(formData.get('transaction_id') ?? '').trim().slice(0, 120);
 
+  const backToCheckout = (message: string): never => redirect(`/checkout?plan=${encodeURIComponent(planId)}&ref=${encodeURIComponent(referralCode)}&error=${encodeURIComponent(message)}`);
   if (!planId || !referralCode || customerName.length < 2 || !/^[0-9+() -]{8,20}$/.test(mobileNumber) || transactionId.length < 4) {
-    throw new Error('Please enter valid name, mobile number and transaction ID.');
+    backToCheckout('invalid-details');
   }
 
-  const { data, error } = await supabase.from('plan_payment_requests').insert({
-    plan_id: planId,
-    amount_inr: 1,
-    customer_name: customerName,
-    mobile_number: mobileNumber,
-    transaction_id: transactionId,
-    referral_code: referralCode,
-  }).select('request_token').single();
+  const { data: requestToken, error } = await supabase.rpc('submit_plan_payment_request', {
+    p_plan_id: planId,
+    p_referral_code: referralCode,
+    p_customer_name: customerName,
+    p_mobile_number: mobileNumber,
+    p_transaction_id: transactionId,
+  });
 
-  if (error || !data) throw new Error(error?.message ?? 'Your payment request could not be submitted.');
+  if (error || !requestToken) backToCheckout('submit-failed');
+
   const { data: { user } } = await supabase.auth.getUser();
   if (user) {
-    const { error: attachError } = await supabase.rpc('attach_plan_payment_request', { p_request_token: data.request_token });
-    if (attachError) throw new Error(attachError.message);
+    const { error: attachError } = await supabase.rpc('attach_plan_payment_request', { p_request_token: requestToken });
+    if (attachError) redirect(`/auth?ref=${encodeURIComponent(referralCode)}&request=${encodeURIComponent(requestToken)}`);
     redirect('/dashboard/my-plan?request=submitted');
   }
-  redirect(`/auth?ref=${encodeURIComponent(referralCode)}&request=${encodeURIComponent(data.request_token)}`);
+  redirect(`/auth?ref=${encodeURIComponent(referralCode)}&request=${encodeURIComponent(requestToken)}`);
 }

@@ -51,6 +51,8 @@ export default async function DashboardPage() {
     : knownRoles.includes('course_owner') || knownRoles.includes('instructor') ? 'course_owner'
     : 'student';
 
+  if (role === 'admin') redirect('/dashboard/admin');
+
   const firstName = profile?.full_name?.trim().split(/\s+/)[0] || 'there';
   const metrics: { label: string; value: string; note: string; icon: typeof BookOpen }[] = [];
 

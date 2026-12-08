@@ -24,13 +24,15 @@ export async function submitPlanPaymentRequest(formData: FormData) {
     p_transaction_id: transactionId,
   });
 
-  if (error || !requestToken) backToCheckout('submit-failed');
+  if (error) backToCheckout('submit-failed');
+  if (requestToken === null) backToCheckout('submit-failed');
+  const safeRequestToken = String(requestToken);
 
   const { data: { user } } = await supabase.auth.getUser();
   if (user) {
-    const { error: attachError } = await supabase.rpc('attach_plan_payment_request', { p_request_token: requestToken });
-    if (attachError) redirect(`/auth?ref=${encodeURIComponent(referralCode)}&request=${encodeURIComponent(requestToken)}`);
+    const { error: attachError } = await supabase.rpc('attach_plan_payment_request', { p_request_token: safeRequestToken });
+    if (attachError) redirect(`/auth?ref=${encodeURIComponent(referralCode)}&request=${encodeURIComponent(safeRequestToken)}`);
     redirect('/dashboard/my-plan?request=submitted');
   }
-  redirect(`/auth?ref=${encodeURIComponent(referralCode)}&request=${encodeURIComponent(requestToken)}`);
+  redirect(`/auth?ref=${encodeURIComponent(referralCode)}&request=${encodeURIComponent(safeRequestToken)}`);
 }

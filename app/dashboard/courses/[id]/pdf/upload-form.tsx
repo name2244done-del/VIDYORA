@@ -40,7 +40,7 @@ export default function CoursePdfUploadForm({ courseId }: { courseId: string }) 
   return <form onSubmit={submit} style={{display:'grid',gap:13}}>
     <label style={{display:'grid',gap:7,fontSize:12,fontWeight:700,color:'#52685a'}}>Course PDF<input type="file" accept="application/pdf,.pdf" onChange={onFileChange} style={{padding:12,border:'1px solid #dce4da',borderRadius:8,background:'#fff'}}/></label>
     {file&&<p style={{margin:0,fontSize:11,color:'#718077'}}>{file.name} · {(file.size/1024/1024).toFixed(1)} MB</p>}
-    <button type="submit" disabled={busy||!file} className="btn" style={{justifySelf:'start',opacity:busy||!file?.name?.length?.55:1}}>{busy?'Uploading…':'Upload / Replace PDF'}</button>
+    <button type="submit" disabled={busy||!file} className="btn" style={{justifySelf:'start',opacity:busy||!file?0.55:1}}>{busy?'Uploading…':'Upload / Replace PDF'}</button>
     {message&&<p role="status" style={{margin:0,fontSize:12,color:message.includes('successfully')?'#47734b':'#9b4b40'}}>{message}</p>}
   </form>;
 }

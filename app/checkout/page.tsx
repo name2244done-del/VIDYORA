@@ -12,12 +12,11 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   if (!planId || !referralCode) redirect('/plans');
 
   const supabase = await createClient();
-  const [{ data: plan }, { data: link }, { data: settings }] = await Promise.all([
+  const [{ data: plan }, { data: settings }] = await Promise.all([
     supabase.from('premium_packages').select('id,price_inr,course_count,active').eq('id', planId).eq('active', true).maybeSingle(),
-    supabase.from('affiliate_links').select('id').eq('code', referralCode).eq('active', true).maybeSingle(),
     supabase.from('platform_payment_settings').select('payee_name,upi_id,qr_image_url').eq('singleton', true).maybeSingle(),
   ]);
-  if (!plan || !link) redirect('/plans');
+  if (!plan) redirect('/plans');
 
   const paymentReady = Boolean(settings?.upi_id);
   return <main style={{minHeight:'100vh',background:'#f7f8f3',color:'#17241d',padding:'28px 18px 70px'}}>

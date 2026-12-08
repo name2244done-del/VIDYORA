@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import type { Tables } from '@/types/database.types';
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock3, GraduationCap } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap } from 'lucide-react';
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -40,7 +40,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
 
   return (
     <main style={{ minHeight: '100vh', background: '#f7f8f3', color: '#17241d' }}>
-      <header className="nav"><Link className="brand" href="/"><span className="brand-icon">V</span>VIDYORA<span className="brand-dot">.</span></Link><nav className="nav-links"><Link href="/courses">All courses</Link></nav><div className="nav-actions"><Link className="login" href="/dashboard">Dashboard</Link><Link className="btn btn-small" href="/auth">Sign in <ArrowRight size={15}/></Link></div></header>
+      <header className="nav"><Link className="brand" href="/"><span className="brand-icon">V</span>VIDYORA<span className="brand-dot">.</span></Link><nav className="nav-links"><Link href="/courses">All courses</Link></nav><div className="nav-actions"><Link className="login" href="/dashboard">Dashboard</Link></div></header>
       <section className="section course-detail-section" style={{ maxWidth: 1100, margin: '0 auto' }}>
         <Link href="/courses" className="text-link"><ArrowLeft size={16}/> All courses</Link>
         <div className="course-detail-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.5fr) minmax(0,.8fr)', gap: 38, marginTop: 32 }}>
@@ -54,13 +54,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
             {canAccessContent && !pdfAsset?.signedUrl && <article style={{ padding: 20, background: '#fff', border: '1px solid #e6eae2', borderRadius: 10, marginTop: 18 }}><p style={{color:'#87948a',fontSize:12,margin:0}}>The course PDF will appear here when the administrator uploads the learning material.</p></article>}
             <article style={{ padding: 24, background: '#fff', border: '1px solid #e6eae2', borderRadius: 10, marginTop: 18 }}><h2 style={{ font: '700 20px Manrope', margin: '0 0 18px' }}>Course content</h2>{canAccessContent && sectionRows.length ? sectionRows.map((section) => <div key={section.id} style={{ borderTop: '1px solid #edf0eb', padding: '15px 0' }}><b style={{ fontSize: 13 }}>{section.title}</b><div style={{ marginTop: 10, display: 'grid', gap: 9 }}>{(lessons ?? []).filter((lesson) => lesson.section_id === section.id).map((lesson) => <div key={lesson.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, color: '#718077', fontSize: 11 }}><span><CheckCircle2 size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 8 }}/> {lesson.title} {lesson.is_preview ? '· Preview' : ''}</span><span><Clock3 size={13} style={{ display: 'inline', verticalAlign: 'middle' }}/> {Math.max(1, Math.round(lesson.duration_seconds / 60))} min</span></div>)}</div></div>) : <p style={{ color: '#87948a', fontSize: 12 }}>{canAccessContent ? 'Course lessons will appear here when the instructor publishes the curriculum.' : 'Course materials are available to enrolled learners after plan approval.'}</p>}</article>
           </div>
-          <aside className="course-detail-aside" style={{ alignSelf: 'start', position: 'sticky', top: 105, minWidth: 0, padding: 24, background: '#fff', border: '1px solid #e6eae2', borderRadius: 12 }}>
-            <div style={{ height: 150, borderRadius: 9, background: 'linear-gradient(135deg,#dce8d3,#e8eee2)', display: 'grid', placeItems: 'center', color: '#315d45' }}><GraduationCap size={54}/></div>
-            <div style={{ font: '800 28px Manrope', marginTop: 20 }}>{Number(course.price_inr) === 0 ? 'Free' : `₹${Number(course.price_inr).toLocaleString('en-IN')}`}</div>
-            {course.old_price_inr ? <del style={{ color: '#9aa49c', fontSize: 12 }}>₹{Number(course.old_price_inr).toLocaleString('en-IN')}</del> : null}
-            <p style={{ color: '#718077', fontSize: 11, lineHeight: 1.7 }}>Sign in to continue. Course enrolment and checkout are enabled only when the platform payment and access workflow is configured.</p>
-            <Link href="/auth?next=/dashboard" className="btn" style={{ width: '100%', marginTop: 10 }}>Sign in to continue <ArrowRight size={16}/></Link>
-          </aside>
+
         </div>
       </section>
       <footer><Link className="brand" href="/"><span className="brand-icon">V</span>VIDYORA<span className="brand-dot">.</span></Link><span>Learn. Create. Earn.</span><span>© 2026 VIDYORA</span></footer>

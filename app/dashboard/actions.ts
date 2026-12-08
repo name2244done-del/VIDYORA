@@ -287,8 +287,6 @@ export async function updateMembershipPlan(formData: FormData) {
   const { error } = await supabase.from('premium_packages').update({
     price_inr: price, course_count: courseCount,
     affiliate_percent: affiliatePercent, vidyora_percent: vidyoraPercent,
-    affiliate_amount_inr: Number((price * affiliatePercent / 100).toFixed(2)),
-    vidyora_amount_inr: Number((price * vidyoraPercent / 100).toFixed(2)),
     active: formData.get('active') === 'on',
     updated_at: new Date().toISOString(),
   }).eq('id', id);

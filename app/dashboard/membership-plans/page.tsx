@@ -9,7 +9,7 @@ export const metadata = { title: 'Membership Plans | VIDYORA Admin' };
 type Plan = { id: string; price_inr: number; course_count: number; vidyora_percent: number; affiliate_percent: number; vidyora_amount_inr: number | null; affiliate_amount_inr: number | null; active: boolean; created_at: string };
 const money = (n: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(n);
 
-export default async function MembershipPlansPage({ searchParams }: { searchParams: Promise<{ created?: string; updated?: string }> }) {
+export default async function MembershipPlansPage({ searchParams }: { searchParams: Promise<{ created?: string; updated?: string; error?: string }> }) {
   const params = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -29,6 +29,7 @@ export default async function MembershipPlansPage({ searchParams }: { searchPara
       <div className={styles.hero}><div><small>VIDYORA / CONFIGURATION</small><h1>Membership plans</h1><p>Create and manage the plans shown to visitors through affiliate links.</p></div><GraduationCap size={38}/></div>
       {params.created ? <div className={styles.notice}><CheckCircle2 size={16}/> Membership plan created.</div> : null}
       {params.updated ? <div className={styles.notice}><CheckCircle2 size={16}/> Membership plan updated.</div> : null}
+      {params.error === 'duplicate-price' ? <div className={styles.empty} role="alert">A membership plan with this price already exists. Each plan must have a unique price. Please use a different amount.</div> : null}
       <div className={styles.stats}><article><span>Total plans</span><b>{plans.length}</b></article><article><span>Available on website</span><b>{activeCount}</b></article><article><span>Inactive</span><b>{plans.length-activeCount}</b></article></div>
       <section className={styles.panel}>
         <div className={styles.panelHead}><div><small>NEW MEMBERSHIP</small><h2><Plus size={18}/> Add a plan</h2><p>Commission split is calculated automatically. The affiliate receives 70%; VIDYORA retains 30%.</p></div></div>

@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, CreditCard, ShieldCheck, XCircle } from 'lucid
 import { createClient } from '@/lib/supabase/server';
 import { approvePlanPayment, rejectPlanPayment } from '../actions';
 import styles from '../dashboard.module.css';
+import ApprovalForm from './approval-form';
 
 export const metadata = { title: 'Payment Requests | VIDYORA Admin' };
 
@@ -36,7 +37,7 @@ export default async function PaymentRequestsPage() {
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:10,fontSize:11,color:'#718077'}}><div><b>Plan / Amount</b><p style={{margin:'4px 0',color:'#26382c'}}>₹{Number(r.amount_inr).toLocaleString('en-IN')} · {plan?.course_count ?? '—'} courses</p></div><div><b>Transaction ID</b><p style={{margin:'4px 0',color:'#26382c',overflowWrap:'anywhere'}}>{r.transaction_id}</p></div><div><b>Affiliate code</b><p style={{margin:'4px 0',color:'#26382c'}}>{r.referral_code}</p></div><div><b>Submitted</b><p style={{margin:'4px 0',color:'#26382c'}}>{new Date(r.created_at).toLocaleString('en-IN')}</p></div></div>
         {r.admin_note && <p style={{fontSize:11,color:'#9b4b40',margin:0}}>Admin note: {r.admin_note}</p>}
         {r.status==='pending' && <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'end',borderTop:'1px solid #edf0eb',paddingTop:12}}>
-          <form action={approvePlanPayment}><input type="hidden" name="request_id" value={r.id}/><button disabled={!r.user_id} type="submit" style={{border:0,borderRadius:7,padding:'10px 13px',background:r.user_id?'#e8f1e3':'#edf0eb',color:'#315d45',fontWeight:800,fontSize:11,cursor:r.user_id?'pointer':'not-allowed',display:'inline-flex',alignItems:'center',gap:6}}><CheckCircle2 size={14}/>Approve & activate</button></form>
+          <ApprovalForm action={approvePlanPayment} requestId={r.id} customerName={r.customer_name}><button disabled={!r.user_id} type="submit" style={{border:0,borderRadius:7,padding:'10px 13px',background:r.user_id?'#e8f1e3':'#edf0eb',color:'#315d45',fontWeight:800,fontSize:11,cursor:r.user_id?'pointer':'not-allowed',display:'inline-flex',alignItems:'center',gap:6}}><CheckCircle2 size={14}/>Approve & activate</button></ApprovalForm>
           <form action={rejectPlanPayment} style={{display:'flex',gap:7,flex:1,minWidth:220}}><input type="hidden" name="request_id" value={r.id}/><input name="note" placeholder="Optional rejection reason" style={{flex:1,minWidth:120,border:'1px solid #e3e9e0',borderRadius:7,padding:'9px 10px',fontSize:11}}/><button type="submit" style={{border:0,borderRadius:7,padding:'10px 13px',background:'#f7efeb',color:'#925747',fontWeight:800,fontSize:11,display:'inline-flex',alignItems:'center',gap:6}}><XCircle size={14}/>Reject</button></form>
           {!r.user_id && <small style={{width:'100%',color:'#a07836'}}>Approval is disabled until the customer creates or signs in to their account.</small>}
         </div>}

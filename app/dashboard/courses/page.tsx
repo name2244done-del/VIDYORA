@@ -22,7 +22,7 @@ export default async function AdminCoursesPage() {
   return <main className={styles.page}>
     <aside className={styles.sidebar}><Link href="/" className={styles.brand}><span>V</span> VIDYORA<span className={styles.dot}>.</span></Link><div className={styles.sideLabel}>ADMINISTRATION</div><nav className={styles.nav}><Link href="/dashboard" className={styles.navLink}><ArrowLeft size={18}/>Overview</Link><Link href="/dashboard/courses" className={styles.activeNav}><BookOpen size={18}/>Course review</Link><Link href="/dashboard/users" className={styles.navLink}>Users</Link><Link href="/dashboard/orders" className={styles.navLink}>Orders</Link><Link href="/dashboard/payouts" className={styles.navLink}>Payouts</Link></nav></aside>
     <section className={styles.main}>
-      <header className={styles.topbar}><div><span className={styles.breadcrumb}>VIDYORA / ADMIN</span><h1>Course management</h1></div><span className={styles.rolePill}><ShieldCheck size={15}/>Administrator</span></header>
+      <header className={styles.topbar}><div><span className={styles.breadcrumb}>VIDYORA / ADMIN</span><h1>Course management</h1></div><Link href="/dashboard/my-courses/new" className={styles.visitLink}>Create course ↗</Link><span className={styles.rolePill}><ShieldCheck size={15}/>Administrator</span></header>
       <div className={styles.content}>
         <section className={styles.welcome}><div><span className={styles.eyebrow}>CONTENT MODERATION</span><h2>Review submitted courses.</h2><p>Approve courses for the public catalogue or return them to draft for revision.</p></div><div className={styles.welcomeIcon}><BookOpen size={27}/></div></section>
         <article className={styles.panel} style={{ marginTop: 18, overflowX: 'auto' }}>

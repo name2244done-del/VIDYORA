@@ -228,3 +228,21 @@ export async function updatePaymentSettings(formData: FormData) {
   revalidatePath('/checkout');
   redirect('/dashboard/payment-settings?saved=1');
 }
+
+
+export async function saveCoursePdfPath(courseId: string, pdfPath: string) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
+  if (!courseId || !pdfPath.startsWith(`${courseId}/`) || pdfPath.length > 500) throw new Error('Invalid course PDF path.');
+  const { data: signed, error: fileError } = await supabase.storage.from('course-materials').createSignedUrl(pdfPath, 60);
+  if (fileError || !signed?.signedUrl) throw new Error('The uploaded PDF could not be verified.');
+  const { data: course } = await supabase.from('courses').select('slug').eq('id', courseId).maybeSingle();
+  if (!course) throw new Error('Course not found.');
+  const { error } = await supabase.from('courses').update({ pdf_path: pdfPath, updated_at: new Date().toISOString() }).eq('id', courseId);
+  if (error) throw new Error(error.message);
+  revalidatePath('/dashboard/courses');
+  revalidatePath(`/dashboard/courses/${courseId}/pdf`);
+  revalidatePath(`/courses/${course.slug}`);
+  redirect(`/dashboard/courses/${courseId}/pdf?saved=1`);
+}

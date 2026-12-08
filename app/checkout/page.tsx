@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowLeft, CheckCircle2, Copy, GraduationCap, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, GraduationCap, ShieldCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { submitPlanPaymentRequest } from './actions';
 

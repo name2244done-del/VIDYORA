@@ -19,7 +19,7 @@ export type Database = {
           active: boolean
           affiliate_id: string
           code: string
-          course_id: string
+          course_id: string | null
           created_at: string
           id: string
         }
@@ -28,7 +28,7 @@ export type Database = {
           active?: boolean
           affiliate_id: string
           code?: string
-          course_id: string
+          course_id?: string | null
           created_at?: string
           id?: string
         }
@@ -36,7 +36,7 @@ export type Database = {
           active?: boolean
           affiliate_id?: string
           code?: string
-          course_id?: string
+          course_id?: string | null
           created_at?: string
           id?: string
         }
@@ -99,6 +99,7 @@ export type Database = {
           id: string
           order_id: string | null
           payee_id: string
+          plan_payment_request_id: string | null
           status: string
         }
         ComputedFields: never
@@ -110,6 +111,7 @@ export type Database = {
           id?: string
           order_id?: string | null
           payee_id: string
+          plan_payment_request_id?: string | null
           status?: string
         }
         Update: {
@@ -120,6 +122,7 @@ export type Database = {
           id?: string
           order_id?: string | null
           payee_id?: string
+          plan_payment_request_id?: string | null
           status?: string
         }
         Relationships: [
@@ -142,6 +145,13 @@ export type Database = {
             columns: ["payee_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commissions_plan_payment_request_id_fkey"
+            columns: ["plan_payment_request_id"]
+            isOneToOne: false
+            referencedRelation: "plan_payment_requests"
             referencedColumns: ["id"]
           },
         ]
@@ -514,40 +524,244 @@ export type Database = {
       }
       payout_requests: {
         Row: {
+          account_holder_name: string | null
           amount_inr: number
+          bank_account_number: string | null
           created_at: string
           id: string
+          ifsc_code: string | null
           note: string | null
+          paid_at: string | null
+          payment_reference: string | null
           payout_method: string
+          reviewed_by: string | null
           status: string
           updated_at: string
+          upi_id: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          account_holder_name?: string | null
           amount_inr: number
+          bank_account_number?: string | null
           created_at?: string
           id?: string
+          ifsc_code?: string | null
           note?: string | null
+          paid_at?: string | null
+          payment_reference?: string | null
           payout_method: string
+          reviewed_by?: string | null
           status?: string
           updated_at?: string
+          upi_id?: string | null
           user_id: string
         }
         Update: {
+          account_holder_name?: string | null
           amount_inr?: number
+          bank_account_number?: string | null
           created_at?: string
           id?: string
+          ifsc_code?: string | null
           note?: string | null
+          paid_at?: string | null
+          payment_reference?: string | null
           payout_method?: string
+          reviewed_by?: string | null
           status?: string
           updated_at?: string
+          upi_id?: string | null
           user_id?: string
         }
         Relationships: [
           {
+            foreignKeyName: "payout_requests_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "payout_requests_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_course_assignments: {
+        Row: {
+          assigned_at: string
+          course_id: string
+          id: string
+          purchase_request_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_at?: string
+          course_id: string
+          id?: string
+          purchase_request_id: string
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          course_id?: string
+          id?: string
+          purchase_request_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_course_assignments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_course_assignments_purchase_request_id_fkey"
+            columns: ["purchase_request_id"]
+            isOneToOne: false
+            referencedRelation: "plan_payment_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_course_assignments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_payment_requests: {
+        Row: {
+          activated_at: string | null
+          admin_note: string | null
+          affiliate_id: string | null
+          amount_inr: number
+          assigned_course_count: number
+          created_at: string
+          customer_name: string
+          id: string
+          mobile_number: string
+          plan_id: string
+          referral_code: string
+          request_token: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          transaction_id: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string | null
+          admin_note?: string | null
+          affiliate_id?: string | null
+          amount_inr: number
+          assigned_course_count?: number
+          created_at?: string
+          customer_name: string
+          id?: string
+          mobile_number: string
+          plan_id: string
+          referral_code: string
+          request_token?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          transaction_id: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          activated_at?: string | null
+          admin_note?: string | null
+          affiliate_id?: string | null
+          amount_inr?: number
+          assigned_course_count?: number
+          created_at?: string
+          customer_name?: string
+          id?: string
+          mobile_number?: string
+          plan_id?: string
+          referral_code?: string
+          request_token?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          transaction_id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_payment_requests_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliate_profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "plan_payment_requests_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "premium_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_payment_requests_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_payment_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_payment_settings: {
+        Row: {
+          payee_name: string
+          qr_image_url: string
+          singleton: boolean
+          updated_at: string
+          updated_by: string | null
+          upi_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          payee_name?: string
+          qr_image_url?: string
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          upi_id?: string
+        }
+        Update: {
+          payee_name?: string
+          qr_image_url?: string
+          singleton?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          upi_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_payment_settings_updated_by_fkey"
+            columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -713,7 +927,37 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_approve_plan_payment: {
+        Args: { p_request_id: string }
+        Returns: undefined
+      }
+      admin_mark_payout_paid: {
+        Args: { p_reference: string; p_request_id: string }
+        Returns: undefined
+      }
+      admin_reject_payout: {
+        Args: { p_note?: string; p_request_id: string }
+        Returns: undefined
+      }
+      admin_reject_plan_payment: {
+        Args: { p_note?: string; p_request_id: string }
+        Returns: undefined
+      }
+      attach_plan_payment_request: {
+        Args: { p_request_token: string }
+        Returns: boolean
+      }
+      request_affiliate_payout: {
+        Args: {
+          p_account_holder_name?: string
+          p_amount: number
+          p_bank_account_number?: string
+          p_ifsc_code?: string
+          p_method: string
+          p_upi_id?: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

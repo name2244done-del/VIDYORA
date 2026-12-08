@@ -49,7 +49,7 @@ export default async function AdminPage() {
       ['Payout records','/dashboard/payouts',Activity],
     ]},
     { title: 'CONFIGURATION', links: [
-      ['Payment settings','/dashboard/payment-settings',Settings2], ['Available plans','/dashboard/my-plan',GraduationCap],
+      ['Payment settings','/dashboard/payment-settings',Settings2], ['Membership plans','/dashboard/membership-plans',GraduationCap],
     ]},
   ] as const;
   const cards = [

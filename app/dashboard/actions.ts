@@ -133,3 +133,98 @@ export async function setAccountRole(formData: FormData) {
   revalidatePath('/dashboard/users');
   redirect('/dashboard/users?role-updated=1');
 }
+
+
+export async function approvePlanPayment(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
+  const requestId = String(formData.get('request_id') ?? '');
+  if (!requestId) throw new Error('Missing payment request.');
+  const { error } = await supabase.rpc('admin_approve_plan_payment', { p_request_id: requestId });
+  if (error) throw new Error(error.message);
+  revalidatePath('/dashboard');
+  revalidatePath('/dashboard/payment-requests');
+  revalidatePath('/dashboard/my-courses');
+  revalidatePath('/dashboard/affiliate-dashboard');
+  redirect('/dashboard/payment-requests?updated=approved');
+}
+
+export async function rejectPlanPayment(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
+  const requestId = String(formData.get('request_id') ?? '');
+  const note = String(formData.get('note') ?? '').trim().slice(0, 500);
+  if (!requestId) throw new Error('Missing payment request.');
+  const { error } = await supabase.rpc('admin_reject_plan_payment', { p_request_id: requestId, p_note: note || null });
+  if (error) throw new Error(error.message);
+  revalidatePath('/dashboard/payment-requests');
+  redirect('/dashboard/payment-requests?updated=rejected');
+}
+
+export async function requestAffiliatePayout(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/auth?next=/dashboard/withdraw');
+  const amount = Number(formData.get('amount') ?? 0);
+  const method = String(formData.get('payout_method') ?? '');
+  const { error } = await supabase.rpc('request_affiliate_payout', {
+    p_amount: amount,
+    p_method: method,
+    p_upi_id: String(formData.get('upi_id') ?? '').trim() || null,
+    p_account_holder_name: String(formData.get('account_holder_name') ?? '').trim() || null,
+    p_bank_account_number: String(formData.get('bank_account_number') ?? '').trim() || null,
+    p_ifsc_code: String(formData.get('ifsc_code') ?? '').trim().toUpperCase() || null,
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath('/dashboard');
+  revalidatePath('/dashboard/wallet-transaction');
+  revalidatePath('/dashboard/withdraw');
+  redirect('/dashboard/wallet-transaction?withdrawal=requested');
+}
+
+export async function markPayoutPaid(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
+  const requestId = String(formData.get('request_id') ?? '');
+  const reference = String(formData.get('payment_reference') ?? '').trim();
+  if (!requestId || !reference) throw new Error('A payment reference is required.');
+  const { error } = await supabase.rpc('admin_mark_payout_paid', { p_request_id: requestId, p_reference: reference });
+  if (error) throw new Error(error.message);
+  revalidatePath('/dashboard/withdrawals');
+  revalidatePath('/dashboard/wallet-transaction');
+  redirect('/dashboard/withdrawals?updated=paid');
+}
+
+export async function rejectPayout(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
+  const requestId = String(formData.get('request_id') ?? '');
+  const note = String(formData.get('note') ?? '').trim().slice(0, 500);
+  if (!requestId) throw new Error('Missing withdrawal request.');
+  const { error } = await supabase.rpc('admin_reject_payout', { p_request_id: requestId, p_note: note || null });
+  if (error) throw new Error(error.message);
+  revalidatePath('/dashboard/withdrawals');
+  revalidatePath('/dashboard/wallet-transaction');
+  redirect('/dashboard/withdrawals?updated=rejected');
+}
+
+export async function updatePaymentSettings(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
+  const payee_name = String(formData.get('payee_name') ?? '').trim().slice(0, 100);
+  const upi_id = String(formData.get('upi_id') ?? '').trim().slice(0, 120);
+  const qr_image_url = String(formData.get('qr_image_url') ?? '').trim().slice(0, 500);
+  if (qr_image_url && !/^https:\/\//i.test(qr_image_url)) throw new Error('QR image URL must use HTTPS.');
+  const { error } = await supabase.from('platform_payment_settings').update({
+    payee_name, upi_id, qr_image_url, updated_by: user.id, updated_at: new Date().toISOString(),
+  }).eq('singleton', true);
+  if (error) throw new Error(error.message);
+  revalidatePath('/dashboard/payment-settings');
+  revalidatePath('/checkout');
+  redirect('/dashboard/payment-settings?saved=1');
+}

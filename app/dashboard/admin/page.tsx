@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Activity, ArrowUpRight, BadgeIndianRupee, BookOpen, ChartNoAxesCombined, CheckCircle2, Clock3, CreditCard, FileCheck2, GraduationCap, LayoutDashboard, Link2, Settings2, ShieldCheck, ShoppingBag, Users, Wallet } from 'lucide-react';
+import { Activity, ArrowUpRight, BadgeIndianRupee, BookOpen, BarChart3, CheckCircle2, CreditCard, FileCheck2, GraduationCap, LayoutDashboard, Link2, Settings2, ShieldCheck, ShoppingBag, Users, Wallet } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import styles from './admin.module.css';
 
@@ -41,16 +41,15 @@ export default async function AdminPage() {
 
   const groups = [
     { title: 'WORKSPACE', links: [
-      ['Overview','/dashboard/admin',LayoutDashboard], ['Users','/dashboard/users',Users],
+      ['Overview','/dashboard/admin',LayoutDashboard], ['Users & affiliates','/dashboard/users',Users],
       ['Courses & PDF','/dashboard/courses',BookOpen], ['Orders','/dashboard/orders',ShoppingBag],
     ]},
     { title: 'REVENUE & AFFILIATES', links: [
-      ['Payment approvals','/dashboard/payment-requests',CreditCard], ['Affiliate workspace','/dashboard/affiliate-dashboard',Link2],
-      ['Commissions','/dashboard/commissions',BadgeIndianRupee], ['Withdrawals','/dashboard/withdrawals',Wallet],
+      ['Payment approvals','/dashboard/payment-requests',CreditCard], ['Withdrawals','/dashboard/withdrawals',Wallet],
       ['Payout records','/dashboard/payouts',Activity],
     ]},
     { title: 'CONFIGURATION', links: [
-      ['Payment settings','/dashboard/payment-settings',Settings2], ['Plans & pricing','/dashboard/my-plan',GraduationCap],
+      ['Payment settings','/dashboard/payment-settings',Settings2], ['Available plans','/dashboard/my-plan',GraduationCap],
     ]},
   ] as const;
   const cards = [

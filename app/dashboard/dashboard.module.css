@@ -24,3 +24,7 @@
 @media(prefers-reduced-motion:reduce){.loadingLabel,.loadingLineShort,.loadingLineLong,.loadingTitle,.loadingAction,.loadingIcon,.loadingWelcomeTitle,.loadingMetric,.loadingNavItem i,.loadingNavItem span{animation:none}}
 @media(max-width:700px){.loadingBrand{padding:0 3px 13px}.loadingNav{display:flex;overflow:hidden;gap:4px}.loadingNavItem{flex:0 0 auto;padding:7px}.loadingNavItem span{width:55px}.loadingWelcome{padding:22px 19px}.loadingWelcomeTitle{width:170px}.loadingCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.loadingCard{padding:14px}}
 @media(max-width:380px){.loadingCards{grid-template-columns:1fr}}
+
+/* Admin course creation action: keep visible on narrow mobile layouts. */
+.createCourseLink{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;border-radius:9px;background:#315d45;color:#fff;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 3px 10px #315d4520}.createCourseLink:hover{background:#244a35}.createCourseLink:focus-visible{outline:3px solid #a8c58e;outline-offset:3px}
+@media(max-width:700px){.createCourseLink{font-size:12px;padding:10px 12px;min-height:40px;flex-shrink:0}.topbar{gap:10px}.topbar>div{min-width:0}.topbar h1{font-size:17px}}

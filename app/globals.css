@@ -75,3 +75,36 @@
  .checkout-upi-block strong{font-size:15px}
  .checkout-back{font-size:11px}
 }
+
+
+/* Affiliate sharing controls */
+.affiliate-link-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px}
+.affiliate-action-buttons{display:flex;gap:10px;flex-wrap:wrap}
+.affiliate-action-buttons button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.affiliate-copy-button{border:1px solid #dce6d8;background:#edf4e8;color:#315d45}
+.affiliate-share-button{border:1px solid #315d45;background:#315d45;color:#fff}
+.affiliate-action-buttons button:focus-visible{outline:3px solid #a8c78e;outline-offset:2px}
+
+/* Course detail responsive layout: allow columns to shrink and stack cleanly */
+.course-detail-section{padding-top:56px;padding-bottom:70px}
+.course-detail-layout{width:100%;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr)!important;align-items:start}
+.course-detail-main{min-width:0;width:100%;overflow-wrap:anywhere}
+.course-detail-main h1{max-width:100%;overflow-wrap:anywhere}
+.course-detail-main article{min-width:0;max-width:100%;overflow:hidden}
+.course-detail-main iframe{display:block;max-width:100%}
+.course-detail-aside{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:760px){
+ .course-detail-section{padding:34px 5% 52px}
+ .course-detail-layout{grid-template-columns:minmax(0,1fr)!important;gap:20px!important;margin-top:22px!important}
+ .course-detail-main{min-width:0}
+ .course-detail-main h1{font-size:clamp(30px,8vw,42px)!important;letter-spacing:-1.4px!important;line-height:1.12!important}
+ .course-detail-main article{padding:18px!important}
+ .course-detail-aside{position:static!important;top:auto!important;padding:20px!important}
+ .course-detail-aside>div:first-child{height:130px!important}
+ .course-detail-aside .btn{width:100%;min-height:48px}
+}
+@media(max-width:420px){
+ .affiliate-link-actions{align-items:stretch}
+ .affiliate-action-buttons{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .affiliate-action-buttons button{width:100%;padding:0 10px}
+}

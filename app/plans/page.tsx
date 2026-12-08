@@ -11,11 +11,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
   if (!referralCode) redirect('/?message=affiliate-link-required');
 
   const supabase = await createClient();
-  const [{ data: plans, error }, { data: link }] = await Promise.all([
-    supabase.from('premium_packages').select('id,price_inr,course_count,affiliate_percent,active').eq('active', true).order('price_inr'),
-    supabase.from('affiliate_links').select('id').eq('code', referralCode).eq('active', true).maybeSingle(),
-  ]);
-  if (!link) return <main style={{ minHeight:'100vh',padding:24,background:'#f7f8f3',color:'#17241d' }}><section style={{ maxWidth:620,margin:'12vh auto',padding:32,background:'#fff',border:'1px solid #e6eae2',borderRadius:18 }}><h1>Affiliate link unavailable</h1><p style={{color:'#718077',lineHeight:1.8}}>This referral link is invalid or inactive. Please ask the person who shared it for their current VIDYORA link.</p><Link href="/" className="btn">Back to home</Link></section></main>;
+  const { data: plans, error } = await supabase.from('premium_packages').select('id,price_inr,course_count,affiliate_percent,active').eq('active', true).order('price_inr');
 
   return <main style={{minHeight:'100vh',background:'#f7f8f3',color:'#17241d',padding:'28px 18px 70px'}}>
     <header style={{maxWidth:1080,margin:'0 auto 44px',display:'flex',justifyContent:'space-between',alignItems:'center'}}><Link href="/" className="brand"><span className="brand-icon">V</span>VIDYORA<span className="brand-dot">.</span></Link><Link href="/auth" className="login">Already have an account? Log in</Link></header>

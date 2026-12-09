@@ -14,7 +14,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   const supabase = await createClient();
   const [{ data: plan }, { data: settings }, { data: linkValid }] = await Promise.all([
     supabase.from('premium_packages').select('id,price_inr,course_count,active').eq('id', planId).eq('active', true).maybeSingle(),
-    supabase.from('platform_payment_settings').select('payee_name,upi_id').eq('singleton', true).maybeSingle(),
+    supabase.from('platform_payment_settings').select('payee_name,upi_id,qr_image_url').eq('singleton', true).maybeSingle(),
     supabase.rpc('is_valid_affiliate_link', { p_code: referralCode }),
   ]);
   if (!plan || !linkValid) redirect('/plans');
@@ -50,10 +50,11 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           <strong>{settings?.upi_id || 'Payment details unavailable'}</strong>
           <p>Open your UPI app and pay the exact plan amount shown above.</p>
         </div>
-        <div className="checkout-qr-note">
-          <div className="checkout-qr-symbol">UPI</div>
-          <div><b>QR code unavailable</b><p>Please use the UPI ID above. A verified payment QR will be added here.</p></div>
-        </div>
+        {settings?.qr_image_url ? <div className="checkout-qr-note" style={{display:'grid',justifyItems:'center',gap:10,padding:16}}>
+          <b>Scan to pay</b>
+          <img src={settings.qr_image_url} alt="VIDYORA UPI payment QR code" width={240} height={240} loading="eager" referrerPolicy="no-referrer" style={{display:'block',width:'min(100%,240px)',height:'auto',aspectRatio:'1/1',objectFit:'contain',background:'#fff',borderRadius:10,padding:8}} />
+          <p style={{margin:0,textAlign:'center'}}>Scan this QR code using any UPI app and pay ₹{amount}.</p>
+        </div> : <div className="checkout-qr-note"><div className="checkout-qr-symbol">UPI</div><div><b>QR code not configured</b><p>Please use the UPI ID above or contact support.</p></div></div>}
         <div className="checkout-security"><ShieldCheck size={18}/><span>Every payment request is manually reviewed by the VIDYORA administration team.</span></div>
       </aside>
 

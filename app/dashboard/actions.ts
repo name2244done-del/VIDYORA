@@ -304,4 +304,21 @@ export async function updateMembershipPlan(formData: FormData) {
   revalidatePath('/dashboard/admin');
   redirect('/dashboard/membership-plans?updated=1');
 }
+export async function updateCoursePrice(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
 
+  const courseId = String(formData.get('course_id') ?? '').trim();
+  const price = Number(formData.get('price_inr'));
+  if (!/^[0-9a-f-]{36}$/i.test(courseId)) throw new Error('Invalid course.');
+  if (!Number.isFinite(price) || price < 0 || price > 1000000) throw new Error('Course price must be between ₹0 and ₹10,00,000.');
+
+  const { error } = await supabase.from('courses').update({ price_inr: price, updated_at: new Date().toISOString() }).eq('id', courseId);
+  if (error) throw new Error(error.message);
+  revalidatePath('/');
+  revalidatePath('/courses');
+  revalidatePath('/dashboard/courses');
+  revalidatePath('/dashboard/my-courses');
+  redirect('/dashboard/courses?price-updated=1');
+}

@@ -9,12 +9,12 @@ export default async function CoursesPage() {
   const supabase = await createClient();
   const { data: courses, error } = await supabase
     .from('courses')
-    .select('id,title,slug,summary,description,price_inr,old_price_inr,level,language,category_id')
+    .select('id,title,slug,summary,description,price_inr,old_price_inr,level,language,category_id,thumbnail_path')
     .eq('status', 'published')
     .eq('is_approved', true)
     .order('published_at', { ascending: false });
 
-  type CourseCard = Pick<Tables<'courses'>, 'id' | 'title' | 'slug' | 'summary' | 'description' | 'price_inr' | 'old_price_inr' | 'level' | 'language' | 'category_id'>;
+  type CourseCard = Pick<Tables<'courses'>, 'id' | 'title' | 'slug' | 'summary' | 'description' | 'price_inr' | 'old_price_inr' | 'level' | 'language' | 'category_id' | 'thumbnail_path'>;
   const courseRows = (courses ?? []) as unknown as CourseCard[];
 
   return (
@@ -27,7 +27,7 @@ export default async function CoursesPage() {
         <div className="course-grid" style={{ marginTop: 32 }}>
           {courseRows.map((course, index) => (
             <article className="course-card" key={course.id}>
-              <div className={`course-cover cover-${index % 4}`}><span className="course-tag">{course.level || 'All levels'}</span><span className="cover-index">0{index + 1}</span><div className="cover-glyph">✳</div></div>
+              <div className={`course-cover course-book-stage cover-${index % 4}`}><div className="course-book"><div className="course-book-spine"/>{course.thumbnail_path ? <img className="course-book-art" src={supabase.storage.from('course-covers').getPublicUrl(course.thumbnail_path).data.publicUrl} alt={`${course.title} book cover`}/> : <div className="course-book-fallback"><span>VIDYORA</span><b>{course.title}</b><small>LEARNING EDITION</small></div>}</div><span className="course-tag">{course.level || 'All levels'}</span></div>
               <div className="course-body"><div className="course-meta"><span>{course.language || 'English'}</span><span><GraduationCap size={13} style={{ display: 'inline', verticalAlign: 'middle' }}/> Course</span></div><h3>{course.title}</h3><p className="author">{course.summary || course.description || 'Explore this course on VIDYORA.'}</p><div className="course-foot"><div><b>{Number(course.price_inr) === 0 ? 'Free' : `₹${Number(course.price_inr).toLocaleString('en-IN')}`}</b>{course.old_price_inr ? <del>₹{Number(course.old_price_inr).toLocaleString('en-IN')}</del> : null}</div><Link className="round-arrow" href={`/courses/${course.slug}`} aria-label={`View ${course.title}`}><ArrowRight size={18}/></Link></div></div>
             </article>
           ))}

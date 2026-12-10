@@ -8,7 +8,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
   const { slug } = await params;
   const supabase = await createClient();
   const { data: courseResult } = await supabase.from('courses')
-    .select('id,title,slug,summary,description,price_inr,old_price_inr,level,language,instructor_id,pdf_path')
+    .select('id,title,slug,summary,description,price_inr,old_price_inr,level,language,instructor_id,pdf_path,thumbnail_path')
     .eq('slug', slug).eq('status', 'published').eq('is_approved', true).maybeSingle();
   const course = courseResult as Tables<'courses'> | null;
   if (!course) notFound();
@@ -45,6 +45,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
         <Link href="/courses" className="text-link"><ArrowLeft size={16}/> All courses</Link>
         <div className="course-detail-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.5fr) minmax(0,.8fr)', gap: 38, marginTop: 32 }}>
           <div className="course-detail-main">
+            <div className="course-detail-book"><div className="course-book"><div className="course-book-spine"/>{course.thumbnail_path ? <img className="course-book-art" src={supabase.storage.from('course-covers').getPublicUrl(course.thumbnail_path).data.publicUrl} alt={`${course.title} book cover`}/> : <div className="course-book-fallback"><span>VIDYORA</span><b>{course.title}</b><small>LEARNING EDITION</small></div>}</div></div>
             <div className="eyebrow"><BookOpen size={14}/> VIDYORA COURSE</div>
             <h1 style={{ font: '800 clamp(34px,5vw,54px)/1.1 Manrope,sans-serif', letterSpacing: '-2px', margin: '18px 0' }}>{course.title}</h1>
             <p style={{ color: '#718077', fontSize: 15, lineHeight: 1.9 }}>{course.summary || course.description}</p>

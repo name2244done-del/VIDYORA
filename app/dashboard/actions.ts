@@ -105,6 +105,66 @@ export async function createCourse(formData: FormData) {
   redirect('/dashboard/my-courses?created=1');
 }
 
+
+export async function updateCourse(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || await currentRole(supabase, user.id) !== 'admin') throw new Error('Administrator access required.');
+
+  const courseId = String(formData.get('course_id') ?? '');
+  if (!/^[0-9a-f-]{36}$/i.test(courseId)) throw new Error('Invalid course.');
+  const { data: existing, error: lookupError } = await supabase.from('courses')
+    .select('id,slug,thumbnail_path').eq('id', courseId).maybeSingle();
+  if (lookupError || !existing) throw new Error('Course not found.');
+
+  const title = String(formData.get('title') ?? '').trim().slice(0, 120);
+  const summary = String(formData.get('summary') ?? '').trim().slice(0, 240);
+  const description = String(formData.get('description') ?? '').trim().slice(0, 12000);
+  const level = String(formData.get('level') ?? '');
+  const language = String(formData.get('language') ?? '').trim().slice(0, 40);
+  const price = Number(formData.get('price_inr'));
+  const category = String(formData.get('category_id') ?? '').trim();
+  if (title.length < 4) throw new Error('Course title must be at least 4 characters.');
+  if (!['Beginner', 'Intermediate', 'Advanced', 'All levels'].includes(level)) throw new Error('Choose a valid course level.');
+  if (!Number.isFinite(price) || price < 0 || price > 1000000) throw new Error('Enter a valid course price.');
+
+  const cover = formData.get('cover_image');
+  let newThumbnailPath: string | null = null;
+  if (cover instanceof File && cover.size > 0) {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(cover.type) || cover.size > 5 * 1024 * 1024) {
+      throw new Error('Choose a JPG, PNG or WebP cover image up to 5 MB.');
+    }
+    const extension = cover.type === 'image/jpeg' ? 'jpg' : cover.type === 'image/png' ? 'png' : 'webp';
+    newThumbnailPath = `${courseId}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from('course-covers').upload(newThumbnailPath, cover, {
+      contentType: cover.type, cacheControl: '31536000', upsert: false,
+    });
+    if (uploadError) throw new Error(`Cover upload failed: ${uploadError.message}`);
+  }
+
+  const { error } = await supabase.from('courses').update({
+    title, summary, description, level, language: language || 'English',
+    price_inr: price, category_id: category || null,
+    ...(newThumbnailPath ? { thumbnail_path: newThumbnailPath } : {}),
+    updated_at: new Date().toISOString(),
+  }).eq('id', courseId);
+  if (error) {
+    if (newThumbnailPath) await supabase.storage.from('course-covers').remove([newThumbnailPath]);
+    throw new Error(error.message);
+  }
+  if (newThumbnailPath && existing.thumbnail_path) {
+    await supabase.storage.from('course-covers').remove([existing.thumbnail_path]);
+  }
+
+  revalidatePath('/dashboard/courses');
+  revalidatePath('/dashboard/admin');
+  revalidatePath('/courses');
+  revalidatePath(`/courses/${existing.slug}`);
+  revalidatePath('/dashboard/my-courses');
+  redirect(`/dashboard/courses/${courseId}/edit?saved=1`);
+}
+
 export async function reviewCourse(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

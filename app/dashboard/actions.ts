@@ -61,8 +61,28 @@ export async function createCourse(formData: FormData) {
   if (!Number.isFinite(price) || price < 0 || price > 1000000) throw new Error('Enter a valid course price.');
   const slugBase = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'course';
   const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
+  const courseId = crypto.randomUUID();
+  const cover = formData.get('cover_image');
+  let thumbnailPath: string | null = null;
+
+  if (cover instanceof File && cover.size > 0) {
+    if (role !== 'admin') throw new Error('Only administrators can upload course book covers.');
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(cover.type) || cover.size > 5 * 1024 * 1024) {
+      throw new Error('Choose a JPG, PNG or WebP cover image up to 5 MB.');
+    }
+    const extension = cover.type === 'image/jpeg' ? 'jpg' : cover.type === 'image/png' ? 'png' : 'webp';
+    thumbnailPath = `${courseId}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from('course-covers').upload(thumbnailPath, cover, {
+      contentType: cover.type,
+      cacheControl: '31536000',
+      upsert: false,
+    });
+    if (uploadError) throw new Error(`Cover upload failed: ${uploadError.message}`);
+  }
 
   const { error } = await supabase.from('courses').insert({
+    id: courseId,
     instructor_id: user.id,
     category_id: category || null,
     title,
@@ -72,10 +92,14 @@ export async function createCourse(formData: FormData) {
     level,
     language: language || 'English',
     price_inr: price,
+    thumbnail_path: thumbnailPath,
     status: 'draft',
     is_approved: false,
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    if (thumbnailPath) await supabase.storage.from('course-covers').remove([thumbnailPath]);
+    throw new Error(error.message);
+  }
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/my-courses');
   redirect('/dashboard/my-courses?created=1');

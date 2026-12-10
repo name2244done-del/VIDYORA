@@ -108,3 +108,23 @@
  .affiliate-action-buttons{width:100%;display:grid;grid-template-columns:1fr 1fr}
  .affiliate-action-buttons button{width:100%;padding:0 10px}
 }
+
+
+/* Realistic hardcover presentation for VIDYORA course books */
+.course-book-stage{height:220px!important;display:flex!important;align-items:center;justify-content:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#cbd5c5 0,transparent 58%),linear-gradient(135deg,#eef2e9,#e1e8dc)!important;perspective:900px}
+.course-book{position:relative;width:126px;height:174px;transform:rotateY(-17deg) rotateZ(-1deg);transform-style:preserve-3d;box-shadow:13px 15px 20px #17241d38;border-radius:2px 5px 5px 2px;transition:transform .35s,box-shadow .35s;background:#315d45}
+.course-card:hover .course-book{transform:translateY(-5px) rotateY(-10deg) rotateZ(0);box-shadow:17px 22px 25px #17241d40}
+.course-book:after{content:"";position:absolute;top:3px;bottom:3px;right:-5px;width:5px;background:repeating-linear-gradient(90deg,#e9e6d9 0 1px,#d4d1c5 1px 2px);border-radius:0 2px 2px 0}
+.course-book-spine{position:absolute;z-index:2;left:0;top:0;bottom:0;width:11px;background:linear-gradient(90deg,#142d20aa,#ffffff24,#142d2080);border-right:1px solid #ffffff35}
+.course-book-art{width:100%;height:100%;display:block;object-fit:cover;border-radius:2px 5px 5px 2px}
+.course-book-fallback{height:100%;padding:17px 13px 13px 18px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:radial-gradient(circle at 80% 20%,#ffffff28,transparent 36%),linear-gradient(145deg,#315d45,#172f24);border:1px solid #ffffff30}
+.course-book-fallback span{font:800 8px Manrope;letter-spacing:2px;color:#dbe8d4}
+.course-book-fallback b{font:800 15px/1.2 Manrope;overflow-wrap:anywhere}
+.course-book-fallback small{font:700 6px Manrope;letter-spacing:1.3px;color:#dbe8d4}
+.course-detail-book{display:flex;justify-content:center;align-items:center;min-height:260px;margin:0 0 28px;padding:24px;border-radius:14px;background:radial-gradient(ellipse at 50% 85%,#cbd5c5,transparent 58%),linear-gradient(135deg,#eef2e9,#e1e8dc);perspective:1000px}
+.course-detail-book .course-book{width:176px;height:242px}
+.my-course-book-stage{height:150px;display:flex;justify-content:center;align-items:center;margin:-4px -4px 12px;border-radius:10px;background:radial-gradient(ellipse at 50% 80%,#cbd5c5,transparent 58%),linear-gradient(135deg,#eef2e9,#e1e8dc);perspective:900px}
+.my-course-book-stage .course-book{width:91px;height:126px}
+.my-course-book-stage .course-book-fallback{padding:12px 9px 9px 14px}
+.my-course-book-stage .course-book-fallback b{font-size:11px}
+@media(max-width:620px){.course-book-stage{height:210px!important}.course-detail-book{min-height:220px}.course-detail-book .course-book{width:145px;height:200px}}

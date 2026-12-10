@@ -32,6 +32,14 @@ export default async function NewCoursePage() {
         <article className={styles.panel} style={{ marginTop: 18 }}>
           <form action={createCourse} style={{ display: 'grid', gap: 16, maxWidth: 760 }}>
             <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Course title<input name="title" required minLength={4} maxLength={120} placeholder="e.g. Introduction to Web Design" style={inputStyle}/></label>
+            <label style={{ display: 'grid', gap: 8, color: '#607168', fontSize: 11, fontWeight: 700 }}>
+              BOOK COVER IMAGE <span style={{fontWeight:500,color:'#87948a'}}>Upload a portrait JPG, PNG or WebP image (maximum 5 MB).</span>
+              <input name="cover_image" type="file" accept="image/jpeg,image/png,image/webp" style={{...inputStyle,background:'#fff',padding:10}}/>
+            </label>
+            <div style={{padding:13,border:'1px solid #e5eadf',borderRadius:10,background:'#f8faf6',display:'flex',gap:12,alignItems:'center'}}>
+              <div style={{width:58,height:78,flex:'0 0 58px',borderRadius:4,background:'linear-gradient(145deg,#315d45,#7e9a68)',boxShadow:'5px 7px 12px #26382c35',display:'grid',placeItems:'center',color:'#fff',fontSize:22}}>V</div>
+              <div><b style={{display:'block',fontSize:12,color:'#315d45'}}>Realistic 3D book presentation</b><span style={{fontSize:11,fontWeight:400,lineHeight:1.6}}>Your cover image will appear as a hardcover-style book in the course library. If omitted, VIDYORA shows its default cover.</span></div>
+            </div>
             <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Short summary<textarea name="summary" maxLength={240} rows={2} placeholder="What will students learn?" style={{ ...inputStyle, resize: 'vertical' }}/></label>
             <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Full description<textarea name="description" maxLength={12000} rows={6} placeholder="Describe the course, outcomes and who it is for." style={{ ...inputStyle, resize: 'vertical' }}/></label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 14 }}>
@@ -40,7 +48,7 @@ export default async function NewCoursePage() {
               <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Language<input name="language" defaultValue="English" maxLength={40} style={inputStyle}/></label>
               <label style={{ display: 'grid', gap: 7, color: '#607168', fontSize: 11, fontWeight: 700 }}>Price (INR)<input name="price_inr" type="number" min="0" max="1000000" step="1" defaultValue="0" required style={inputStyle}/></label>
             </div>
-            <div style={{ padding: 14, borderRadius: 8, background: '#f3f7ef', color: '#607168', fontSize: 11, lineHeight: 1.7 }}>New courses are saved as drafts and are not visible in the public catalogue until an administrator approves them. Lesson and video management will be added as the next course-builder step.</div>
+            <div style={{ padding: 14, borderRadius: 8, background: '#f3f7ef', color: '#607168', fontSize: 11, lineHeight: 1.7 }}>New courses are saved as drafts and are not visible in the public catalogue until an administrator approves them. The uploaded cover is stored separately from the course PDF.</div>
             <button className="btn" type="submit" style={{ justifySelf: 'start' }}><Save size={16}/> Save draft</button>
           </form>
         </article>

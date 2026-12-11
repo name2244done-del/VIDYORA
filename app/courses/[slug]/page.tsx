@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import type { Tables } from '@/types/database.types';
+import CourseBookReader from '@/components/course-book-reader';
 import { ArrowLeft, BookOpen, CheckCircle2, Clock3, GraduationCap } from 'lucide-react';
 
 export default async function CourseDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -51,11 +52,10 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
             <p style={{ color: '#718077', fontSize: 15, lineHeight: 1.9 }}>{course.summary || course.description}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, margin: '25px 0', color: '#607168', fontSize: 12 }}><span><GraduationCap size={15} style={{ display: 'inline', verticalAlign: 'middle' }}/> {course.level || 'All levels'}</span><span>{course.language || 'English'}</span><span>By {instructor?.full_name || 'VIDYORA creator'}</span></div>
             {course.description && <article style={{ padding: 24, background: '#fff', border: '1px solid #e6eae2', borderRadius: 10, marginTop: 25 }}><h2 style={{ font: '700 20px Manrope', marginTop: 0 }}>About this course</h2><p style={{ color: '#718077', fontSize: 13, lineHeight: 1.9, whiteSpace: 'pre-wrap' }}>{course.description}</p></article>}
-            {canAccessContent && pdfAsset?.signedUrl && <article style={{ padding: 24, background: '#fff', border: '1px solid #e6eae2', borderRadius: 10, marginTop: 18 }}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}><h2 style={{ font: '700 20px Manrope', margin: 0 }}>Course PDF</h2><a href={pdfAsset.signedUrl} target="_blank" rel="noreferrer" className="text-link">Open PDF in new tab ↗</a></div><iframe src={pdfAsset.signedUrl} title={`${course.title} PDF`} style={{width:'100%',height:720,border:0,borderRadius:8,marginTop:16,background:'#f7f8f3'}}/></article>}
+            {canAccessContent && pdfAsset?.signedUrl && <CourseBookReader pdfUrl={pdfAsset.signedUrl} courseId={course.id} courseTitle={course.title}/>}
             {canAccessContent && !pdfAsset?.signedUrl && <article style={{ padding: 20, background: '#fff', border: '1px solid #e6eae2', borderRadius: 10, marginTop: 18 }}><p style={{color:'#87948a',fontSize:12,margin:0}}>The course PDF will appear here when the administrator uploads the learning material.</p></article>}
             <article style={{ padding: 24, background: '#fff', border: '1px solid #e6eae2', borderRadius: 10, marginTop: 18 }}><h2 style={{ font: '700 20px Manrope', margin: '0 0 18px' }}>Course content</h2>{canAccessContent && sectionRows.length ? sectionRows.map((section) => <div key={section.id} style={{ borderTop: '1px solid #edf0eb', padding: '15px 0' }}><b style={{ fontSize: 13 }}>{section.title}</b><div style={{ marginTop: 10, display: 'grid', gap: 9 }}>{(lessons ?? []).filter((lesson) => lesson.section_id === section.id).map((lesson) => <div key={lesson.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, color: '#718077', fontSize: 11 }}><span><CheckCircle2 size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 8 }}/> {lesson.title} {lesson.is_preview ? '· Preview' : ''}</span><span><Clock3 size={13} style={{ display: 'inline', verticalAlign: 'middle' }}/> {Math.max(1, Math.round(lesson.duration_seconds / 60))} min</span></div>)}</div></div>) : <p style={{ color: '#87948a', fontSize: 12 }}>{canAccessContent ? 'Course lessons will appear here when the instructor publishes the curriculum.' : 'Course materials are available to enrolled learners after plan approval.'}</p>}</article>
           </div>
-
         </div>
       </section>
       <footer><Link className="brand" href="/"><span className="brand-icon">V</span>VIDYORA<span className="brand-dot">.</span></Link><span>Learn. Create. Earn.</span><span>© 2026 VIDYORA</span></footer>
